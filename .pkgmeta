@@ -1,0 +1,15 @@
+package-as: ForeverGuides
+
+ignore:
+  - tools
+  - README.md
+  - CHANGELOG.md
+  - .luacheckrc
+  - .luarc.json
+  - stylua.toml
+  - .styluaignore
+  - .editorconfig
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown

@@ -1,0 +1,82 @@
+-- Small shared helpers: chat output, colors, links and icons.
+local _, ns = ...
+
+local format = string.format
+
+local Util = {}
+ns.Util = Util
+
+Util.ADDON_COLOR = "ff33ccff"
+Util.GREEN = "ff40ff40"
+Util.YELLOW = "ffffd100"
+Util.GREY = "ff9d9d9d"
+Util.ORANGE = "ffff8000"
+Util.WHITE = "ffffffff"
+
+function Util.Color(text, argb)
+    return format("|c%s%s|r", argb, text)
+end
+
+function Util.Print(fmt, ...)
+    local msg = select("#", ...) > 0 and format(fmt, ...) or fmt
+    DEFAULT_CHAT_FRAME:AddMessage(Util.Color(ns.title, Util.ADDON_COLOR) .. ": " .. msg)
+end
+
+function Util.QualityColor(q)
+    local c = q and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[q]
+    if c and c.hex then
+        return (c.hex:gsub("^|c", ""))
+    end
+    return Util.WHITE
+end
+
+-- An item hyperlink built from guide data, so it works before the client has cached the item.
+function Util.ItemLink(id, name, q)
+    return format("|c%s|Hitem:%d::::::::::::|h[%s]|h|r", Util.QualityColor(q), id, name or ("item:" .. id))
+end
+
+function Util.IconPath(icon)
+    if not icon then
+        return 134400 -- question mark
+    end
+    if type(icon) == "number" then
+        return icon
+    end
+    return "Interface\\Icons\\" .. icon
+end
+
+function Util.IconString(icon, size)
+    return format("|T%s:%d|t", Util.IconPath(icon), size or 14)
+end
+
+function Util.FormatEP(ep)
+    if not ep then
+        return "-"
+    end
+    return format("%.1f", ep)
+end
+
+-- Hex "#RRGGBB" to "ffrrggbb".
+function Util.HexToARGB(hex)
+    hex = (hex or "#ffffff"):gsub("#", "")
+    return "ff" .. hex:lower()
+end
+
+function Util.ClassColored(text)
+    local class = ns.Data and ns.Data.class
+    return Util.Color(text, class and Util.HexToARGB(class.color) or Util.WHITE)
+end
+
+-- Debounce: the call runs once, `delay` seconds after the last request.
+function Util.Debounce(delay, fn)
+    local pending
+    return function()
+        if pending then
+            pending:Cancel()
+        end
+        pending = C_Timer.NewTimer(delay, function()
+            pending = nil
+            fn()
+        end)
+    end
+end

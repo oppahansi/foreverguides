@@ -1,0 +1,30 @@
+## Interface: 16001
+## Title: ForeverGuides
+## Notes: WoW Forever class guides in game: BiS gear check, tooltip ranks, dungeon upgrades, talents, rotations, enchants, consumables and Legacy perks.
+## Author: oppahansi
+## Version: @project-version@
+## IconTexture: Interface\Icons\INV_Misc_Book_11
+## SavedVariables: ForeverGuidesDB
+## SavedVariablesPerCharacter: ForeverGuidesCharDB
+## AddonCompartmentFunc: ForeverGuides_OnAddonCompartmentClick
+## X-Website: https://oppahansi.github.io/wowforeverguides
+
+Locales\enUS.lua
+
+Core\Init.lua
+Core\Util.lua
+Core\Data.lua
+Data\Data.xml
+Core\Spec.lua
+Core\Gear.lua
+
+Modules\Tooltip.lua
+Modules\Dungeon.lua
+
+UI\Widgets.lua
+UI\MainFrame.lua
+UI\Pages.lua
+UI\Options.lua
+UI\DungeonPopup.lua
+
+Core\Commands.lua

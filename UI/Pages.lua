@@ -1,0 +1,385 @@
+-- Guide pages shown in the main window.
+local _, ns = ...
+
+local L = ns.L
+local UI = ns.UI
+local Util = ns.Util
+local format = string.format
+
+local GetInventoryItemTexture = GetInventoryItemTexture
+
+local STATUS_TEXT = {
+    bis = { "BiS", Util.ORANGE },
+    listed = { "Listed", Util.YELLOW },
+    offlist = { "Not in guide", Util.GREY },
+    empty = { "Empty", Util.GREY },
+}
+
+local function RankTag(entry)
+    if not entry then
+        return ""
+    end
+    if entry.bis then
+        return Util.Color(L["BiS"], Util.ORANGE)
+    end
+    return Util.Color(format(L["RANK_N"], entry.rank), Util.YELLOW)
+end
+
+local function ItemText(id, name, q)
+    return Util.Color(name or ("item " .. id), Util.QualityColor(q))
+end
+
+local function LinkInfo(link)
+    if not link then
+        return nil
+    end
+    if link.t == "item" then
+        return { item = link.id }
+    end
+    return { spell = link.id }
+end
+
+-- ---------------------------------------------------------------------------
+-- Gear
+-- ---------------------------------------------------------------------------
+
+local function RenderGear(canvas, spec)
+    local rows, counts = ns.Gear:Evaluate(spec)
+    canvas:Heading(Util.ClassColored(spec.name) .. " - " .. L["Gear"])
+    if spec.summary then
+        canvas:Note(spec.summary)
+    end
+    canvas:Text(
+        format(L["GEAR_SUMMARY"], L["Equipped"], counts.bis, #rows, counts.listed, counts.offlist, counts.empty)
+    )
+    canvas:Note(L["Ranks count over both slots for rings and trinkets. Shift-click an item to link it."])
+
+    local shown = ns.db.gear.picks
+    for _, row in ipairs(rows) do
+        canvas:Heading(row.slot)
+        local status = STATUS_TEXT[row.status]
+        local right = Util.Color(L[status[1]], status[2])
+        if row.entry and not row.entry.bis then
+            right = RankTag(row.entry) .. " " .. right
+        end
+        if row.ep then
+            right = right
+                .. Util.Color(format("  EP %s%s", row.estimate and "~" or "", Util.FormatEP(row.ep)), Util.GREY)
+        end
+        canvas:Row({
+            icon = row.id and GetInventoryItemTexture("player", row.inv) or false,
+            text = row.link or Util.Color(L["Nothing equipped"], Util.GREY),
+            right = right,
+            item = row.id,
+        })
+
+        local gear
+        for _, g in ipairs(spec.gear) do
+            if g.slot == row.slot then
+                gear = g
+            end
+        end
+        for i = 1, math.min(shown, gear and #gear.picks or 0) do
+            local pick = gear.picks[i]
+            local entry = spec.itemIndex[pick.id]
+            local mark = pick.id == row.id and (Util.Color(" " .. L["(equipped)"], Util.GREEN)) or ""
+            canvas:Row({
+                indent = 18,
+                icon = pick.icon,
+                text = ItemText(pick.id, pick.name, pick.q) .. mark,
+                right = RankTag(entry)
+                    .. Util.Color(format("  EP %s  %s", Util.FormatEP(pick.ep), pick.src or ""), Util.GREY),
+                item = pick.id,
+                name = pick.name,
+                q = pick.q,
+            })
+        end
+    end
+end
+
+-- ---------------------------------------------------------------------------
+-- Talents
+-- ---------------------------------------------------------------------------
+
+local function TalentURL(talentString)
+    local token = ns.Data.class.token:lower()
+    return format("https://www.wowhead.com/classic/talent-calc/%s/%s", token, talentString)
+end
+
+local function RenderTalents(canvas, spec)
+    canvas:Heading(Util.ClassColored(spec.name) .. " - " .. L["Talents"])
+    for _, build in ipairs(spec.talents) do
+        canvas:Heading(format("%s  %s", build.name, Util.Color(build.split or "", Util.GREY)))
+        if build.string then
+            canvas:CopyBox(TalentURL(build.string))
+        end
+        for _, tree in ipairs(build.trees) do
+            if tree.points > 0 then
+                canvas:Subheading(format("%s (%d)", tree.tree, tree.points), 4)
+                for _, talent in ipairs(tree.talents) do
+                    canvas:Row({
+                        indent = 18,
+                        icon = false,
+                        text = talent.name,
+                        right = format("%d/%d", talent.rank, talent.max),
+                        spell = talent.spell,
+                    })
+                end
+            end
+        end
+    end
+
+    local leveling = ns.Data.class.leveling
+    if leveling and #leveling > 0 then
+        canvas:Heading(L["Leveling talent orders"])
+        canvas:Note(L["The first talent point comes at level 10 (level 5 with the Talented Legacy perk at 5/5)."])
+        for _, build in ipairs(leveling) do
+            canvas:Subheading(build.name)
+            if build.string then
+                canvas:CopyBox(TalentURL(build.string))
+            end
+            local parts = {}
+            for i, talent in ipairs(build.order) do
+                parts[#parts + 1] = Util.Color(tostring(9 + i), Util.GREY) .. " " .. talent
+            end
+            canvas:Text(table.concat(parts, "   "), { font = "GameFontHighlightSmall", indent = 4, gap = 8 })
+        end
+    end
+end
+
+-- ---------------------------------------------------------------------------
+-- Rotation
+-- ---------------------------------------------------------------------------
+
+local function StepRow(canvas, step, indent, prefix)
+    local info = LinkInfo(step.link) or { icon = false }
+    info.indent = indent
+    info.text = (prefix or "") .. step.text
+    info.right = step.at and Util.Color(step.at, Util.YELLOW) or nil
+    canvas:Row(info)
+    if step.when then
+        canvas:Note(L["when"] .. " " .. step.when, indent + 22)
+    end
+    if step.steps then
+        for _, sub in ipairs(step.steps) do
+            StepRow(canvas, sub, indent + 18, "- ")
+        end
+    end
+end
+
+local function RenderRotation(canvas, spec)
+    local rot = spec.rotation
+    canvas:Heading(Util.ClassColored(spec.name) .. " - " .. L["Rotation"])
+    for _, line in ipairs(rot.summary) do
+        canvas:Text("- " .. line, { indent = 4 })
+    end
+    if #rot.prepull > 0 then
+        canvas:Heading(L["Before the pull"])
+        for _, step in ipairs(rot.prepull) do
+            StepRow(canvas, step, 4)
+        end
+    end
+    if #rot.priority > 0 then
+        canvas:Heading(L["Priority"])
+        canvas:Note(L["Top to bottom: use the first action whose condition is true."])
+        for i, step in ipairs(rot.priority) do
+            StepRow(canvas, step, 4, format("%d. ", i))
+        end
+    end
+end
+
+-- ---------------------------------------------------------------------------
+-- Enchants and consumables
+-- ---------------------------------------------------------------------------
+
+local function RenderEnchants(canvas, spec)
+    canvas:Heading(Util.ClassColored(spec.name) .. " - " .. L["Enchants"])
+    for _, slot in ipairs(spec.enchants) do
+        canvas:Subheading(slot.slot)
+        for i, pick in ipairs(slot.picks) do
+            canvas:Row({
+                indent = 12,
+                icon = pick.icon,
+                text = (i == 1 and Util.Color(pick.name, Util.ORANGE) or pick.name),
+                right = Util.Color(format("%s  EP %s", pick.stats or "", Util.FormatEP(pick.ep)), Util.GREY),
+                item = pick.item,
+                spell = not pick.item and pick.spell or nil,
+            })
+            if pick.src then
+                canvas:Note(pick.src, 34)
+            end
+        end
+    end
+end
+
+local function RenderConsumables(canvas, spec)
+    canvas:Heading(Util.ClassColored(spec.name) .. " - " .. L["Consumables"])
+    for _, group in ipairs(spec.consumables) do
+        canvas:Heading(group.group)
+        if group.note then
+            canvas:Note(group.note)
+        end
+        for _, item in ipairs(group.items) do
+            canvas:Row({
+                indent = 8,
+                icon = item.id and C_Item.GetItemIconByID and C_Item.GetItemIconByID(item.id) or false,
+                text = item.name,
+                right = Util.Color(item.what or "", Util.GREY),
+                item = item.id,
+                name = item.name,
+            })
+            if item.note then
+                canvas:Note(item.note, 30)
+            end
+        end
+    end
+end
+
+-- ---------------------------------------------------------------------------
+-- Dungeons
+-- ---------------------------------------------------------------------------
+
+local function RenderDungeons(canvas, spec)
+    local upgradesOnly = ns.db.dungeon.pageUpgradesOnly
+    canvas:Heading(Util.ClassColored(spec.name) .. " - " .. L["Dungeons"])
+    canvas:Button(upgradesOnly and L["Show all listed drops"] or L["Show upgrades only"], function()
+        ns.db.dungeon.pageUpgradesOnly = not upgradesOnly
+        ns:Fire("SETTINGS_CHANGED")
+    end, 180)
+    canvas:Note(L["Upgrade = ranks above what you have equipped in that slot."])
+
+    local current = ns.Dungeon:GetCurrent()
+    local any = false
+    for _, dungeon in ipairs(ns.Data.class.dungeons) do
+        local bosses, count = ns.Dungeon:GetDrops(dungeon, spec, upgradesOnly)
+        if #bosses > 0 then
+            any = true
+            local title = dungeon.zone
+            if count > 0 then
+                title = title .. Util.Color(format("  (%d %s)", count, L["upgrades"]), Util.GREEN)
+            end
+            if dungeon == current then
+                title = title .. Util.Color("  " .. L["you are here"], Util.ADDON_COLOR)
+            end
+            canvas:Heading(title)
+            for _, boss in ipairs(bosses) do
+                canvas:Subheading(boss.boss, 4)
+                for _, drop in ipairs(boss.items) do
+                    canvas:Row({
+                        indent = 18,
+                        icon = C_Item.GetItemIconByID and C_Item.GetItemIconByID(drop.item.id) or false,
+                        text = ItemText(drop.item.id, drop.item.name, drop.item.q),
+                        right = RankTag(drop.entry) .. " " .. (drop.item.slot or "") .. (drop.upgrade and Util.Color(
+                            "  " .. L["Upgrade"],
+                            Util.GREEN
+                        ) or ""),
+                        item = drop.item.id,
+                        name = drop.item.name,
+                        q = drop.item.q,
+                    })
+                end
+            end
+        end
+    end
+    if not any then
+        canvas:Text(L["No listed drops left to show."])
+    end
+end
+
+-- ---------------------------------------------------------------------------
+-- Legacy perks
+-- ---------------------------------------------------------------------------
+
+local function RenderLegacy(canvas)
+    local legacy = ns.Data.class.legacy
+    canvas:Heading(L["Legacy perks"])
+    if legacy.intro then
+        canvas:Text(legacy.intro)
+    end
+    for _, build in ipairs(legacy.builds) do
+        canvas:Heading(build.name)
+        if build.note then
+            canvas:Note(build.note)
+        end
+        for _, perk in ipairs(build.perks) do
+            local def = legacy.perks[perk[1]]
+            canvas:Row({
+                indent = 8,
+                icon = false,
+                text = perk[1],
+                right = def and format("%d/%d  %s", perk[2], def.max, Util.Color(def.tree, Util.GREY))
+                    or tostring(perk[2]),
+                tip = def and def.desc,
+                tipTitle = perk[1],
+            })
+        end
+    end
+
+    canvas:Heading(L["All perks"])
+    local trees, byTree = {}, {}
+    for name, def in pairs(legacy.perks) do
+        if not byTree[def.tree] then
+            byTree[def.tree] = {}
+            trees[#trees + 1] = def.tree
+        end
+        table.insert(byTree[def.tree], { name = name, def = def })
+    end
+    table.sort(trees)
+    for _, tree in ipairs(trees) do
+        local list = byTree[tree]
+        table.sort(list, function(a, b)
+            if a.def.tier ~= b.def.tier then
+                return a.def.tier < b.def.tier
+            end
+            return a.name < b.name
+        end)
+        canvas:Subheading(tree)
+        for _, perk in ipairs(list) do
+            canvas:Row({
+                indent = 8,
+                icon = false,
+                text = format("%s %s", Util.Color(format("T%d", perk.def.tier), Util.GREY), perk.name),
+                right = format("0/%d", perk.def.max),
+                tip = perk.def.desc,
+                tipTitle = perk.name,
+            })
+        end
+    end
+end
+
+-- ---------------------------------------------------------------------------
+
+local GEAR_EVENTS = { SPEC_CHANGED = true, GEAR_CHANGED = true, SETTINGS_CHANGED = true }
+local SPEC_EVENTS = { SPEC_CHANGED = true, SETTINGS_CHANGED = true }
+
+UI:RegisterPage({ key = "gear", title = L["Gear"], order = 10, Render = RenderGear, refreshOn = GEAR_EVENTS })
+UI:RegisterPage({ key = "talents", title = L["Talents"], order = 20, Render = RenderTalents, refreshOn = SPEC_EVENTS })
+UI:RegisterPage({
+    key = "rotation",
+    title = L["Rotation"],
+    order = 30,
+    Render = RenderRotation,
+    refreshOn = SPEC_EVENTS,
+})
+UI:RegisterPage({
+    key = "enchants",
+    title = L["Enchants"],
+    order = 40,
+    Render = RenderEnchants,
+    refreshOn = SPEC_EVENTS,
+})
+UI:RegisterPage({
+    key = "consumables",
+    title = L["Consumables"],
+    order = 50,
+    Render = RenderConsumables,
+    refreshOn = SPEC_EVENTS,
+})
+UI:RegisterPage({
+    key = "dungeons",
+    title = L["Dungeons"],
+    order = 60,
+    Render = RenderDungeons,
+    refreshOn = GEAR_EVENTS,
+})
+UI:RegisterPage({ key = "legacy", title = L["Legacy"], order = 70, Render = RenderLegacy, refreshOn = {} })

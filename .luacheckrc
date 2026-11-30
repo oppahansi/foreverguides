@@ -1,0 +1,37 @@
+std = "lua51"
+max_line_length = 140
+codes = true
+exclude_files = { ".release/", "Libs/" }
+ignore = {
+    "212/self", -- unused self in methods
+}
+
+-- Generated data files: long lines are expected.
+files["Data/"] = { max_line_length = false }
+
+globals = {
+    "ForeverGuidesDB",
+    "ForeverGuidesCharDB",
+    "SLASH_FOREVERGUIDES1",
+    "SLASH_FOREVERGUIDES2",
+    "SlashCmdList",
+    "ForeverGuides_OnAddonCompartmentClick",
+    "UISpecialFrames",
+}
+
+read_globals = {
+    -- Lua extensions in the WoW client
+    "wipe", "tinsert", "tremove", "strsplit", "geterrorhandler",
+    -- API
+    "C_AddOns", "C_EventUtils", "C_Item", "C_Spell", "C_Timer", "Enum", "Settings", "TooltipDataProcessor",
+    "CreateFrame", "GetAddOnMetadata", "GetInstanceInfo", "GetInventoryItemID", "GetInventoryItemLink",
+    "GetInventoryItemTexture", "GetItemInfo", "GetItemInfoInstant", "GetItemStats", "GetNumTalentTabs",
+    "GetSpellLink", "GetTalentTabInfo", "IsModifiedClick", "UnitClass",
+    -- FrameXML
+    "DEFAULT_CHAT_FRAME", "GameTooltip", "GameTooltip_Hide", "ItemRefTooltip", "ShoppingTooltip1",
+    "ShoppingTooltip2", "UIParent", "ITEM_QUALITY_COLORS", "HandleModifiedItemClick", "ChatEdit_InsertLink",
+    "InterfaceOptions_AddCategory", "InterfaceOptionsFrame_OpenToCategory",
+    "INVSLOT_HEAD", "INVSLOT_NECK", "INVSLOT_SHOULDER", "INVSLOT_BACK", "INVSLOT_CHEST", "INVSLOT_WRIST",
+    "INVSLOT_HAND", "INVSLOT_WAIST", "INVSLOT_LEGS", "INVSLOT_FEET", "INVSLOT_FINGER1", "INVSLOT_FINGER2",
+    "INVSLOT_TRINKET1", "INVSLOT_TRINKET2", "INVSLOT_MAINHAND", "INVSLOT_OFFHAND", "INVSLOT_RANGED",
+}
