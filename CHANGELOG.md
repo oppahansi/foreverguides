@@ -21,5 +21,8 @@ First version.
 - Talents page draws real talent trees (icons at their row and column, rank badges, greyed untaken talents,
   prerequisite lines) for every guide build and leveling build.
 - Rotation, enchant and consumable rows show the spell or item icon.
+- Consumables page: a "What does not stack" summary for your spec's list (flask vs. elixirs, elixirs sharing a stat,
+  Blasted Lands buffs, Well Fed food, shared potion and rune cooldowns, one enhancement per weapon, one quiver) and a
+  tag on every item that falls under one of those rules.
 - Spec detection from your talent points (trait API), with a manual choice per character.
 - Guide data from the WoW Forever guides of 2026-11-30.

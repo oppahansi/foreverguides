@@ -23,6 +23,7 @@ Core\Data.lua
 Data\Data.xml
 Core\Spec.lua
 Core\Gear.lua
+Core\Stacking.lua
 
 Modules\Tooltip.lua
 Modules\Dungeon.lua

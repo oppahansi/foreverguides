@@ -256,18 +256,42 @@ end
 
 local function RenderConsumables(canvas, spec)
     canvas:Heading(Util.ClassColored(spec.name) .. " - " .. L["Consumables"])
+
+    -- What does not stack, for the items in this spec's list.
+    local all = {}
+    for _, group in ipairs(spec.consumables) do
+        for _, item in ipairs(group.items) do
+            all[#all + 1] = item
+        end
+    end
+    local conflicts = ns.Stacking:Conflicts(all)
+    if #conflicts > 0 then
+        canvas:Subheading(L["What does not stack"])
+        for _, conflict in ipairs(conflicts) do
+            canvas:Text(
+                Util.Color("- " .. conflict.rule .. ":", Util.ORANGE) .. " " .. conflict.names,
+                { font = "GameFontHighlightSmall", indent = 8, gap = 3 }
+            )
+        end
+        canvas:Note(
+            L["Tags in brackets show which rule an item falls under; items without a tag stack with everything."],
+            8
+        )
+    end
+
     for _, group in ipairs(spec.consumables) do
         canvas:Heading(group.group)
         if group.note then
             canvas:Note(group.note)
         end
         for _, item in ipairs(group.items) do
+            local tag = item.id and ns.Stacking:Tag(item.id)
             canvas:Row({
                 indent = 8,
-                icon = item.id and C_Item.GetItemIconByID and C_Item.GetItemIconByID(item.id) or false,
-                text = item.name,
+                text = item.name .. (tag and Util.Color("  [" .. tag .. "]", Util.ORANGE) or ""),
                 right = Util.Color(item.what or "", Util.GREY),
                 item = item.id,
+                icon = not item.id and false or nil,
                 name = item.name,
             })
             if item.note then
