@@ -6,22 +6,59 @@ local Spec = ns:NewModule("Spec")
 local current -- spec table from the guide data
 local detected -- spec detected from talents (may be nil)
 
--- Points spent in a talent tab. Clients return either
--- `name, icon, pointsSpent, ...` or `id, name, description, icon, pointsSpent, ...`.
-local function TabPoints(tab)
-    local a, _, c, _, e = GetTalentTabInfo(tab)
-    if type(a) == "number" then
-        return tonumber(e) or 0
+-- WoW Forever (client 1.60) uses the trait system: the class tree's node groups are the three
+-- talent trees in order, and each group's currency info holds the points spent in it.
+local function TraitSplit()
+    if not (C_ClassTalents and C_ClassTalents.GetActiveConfigID and C_Traits) then
+        return nil
     end
-    return tonumber(c) or 0
+    local configID = C_ClassTalents.GetActiveConfigID()
+    local config = configID and C_Traits.GetConfigInfo(configID)
+    local treeID = config and config.treeIDs and config.treeIDs[1]
+    local groups = treeID and C_Traits.GetGroupDisplayInfoByTreeID(treeID)
+    if type(groups) ~= "table" or #groups == 0 then
+        return nil
+    end
+    local groupIDs, indexOf = {}, {}
+    for i, group in ipairs(groups) do
+        groupIDs[i] = group.groupID
+        indexOf[group.groupID] = i
+    end
+    local split = {}
+    for i = 1, #groupIDs do
+        split[i] = 0
+    end
+    for _, info in ipairs(C_Traits.GetGroupCurrencyInfo(configID, groupIDs) or {}) do
+        local currency = info.currencyInfos and info.currencyInfos[1]
+        local index = indexOf[info.traitNodeGroupID]
+        if index and currency then
+            split[index] = currency.spent or 0
+        end
+    end
+    return split
+end
+
+-- Older clients: GetTalentTabInfo returns either `name, icon, pointsSpent, ...`
+-- or `id, name, description, icon, pointsSpent, ...`.
+local function TabSplit()
+    if not GetTalentTabInfo then
+        return nil
+    end
+    local split = {}
+    for tab = 1, GetNumTalentTabs and GetNumTalentTabs() or 3 do
+        local a, _, c, _, e = GetTalentTabInfo(tab)
+        split[tab] = tonumber(type(a) == "number" and e or c) or 0
+    end
+    return split
 end
 
 function Spec:GetTalentSplit()
-    local split, total = {}, 0
-    local tabs = GetNumTalentTabs and GetNumTalentTabs() or 3
-    for tab = 1, tabs do
-        local points = TabPoints(tab)
-        split[tab] = points
+    local ok, split = pcall(TraitSplit)
+    if not ok or not split then
+        split = TabSplit() or {}
+    end
+    local total = 0
+    for _, points in ipairs(split) do
         total = total + points
     end
     return split, total
@@ -90,4 +127,6 @@ function Spec:OnEnable()
     ns:RegisterEvent("PLAYER_TALENT_UPDATE", onTalents)
     ns:RegisterEvent("ACTIVE_TALENT_GROUP_CHANGED", onTalents)
     ns:RegisterEvent("SPELLS_CHANGED", onTalents)
+    ns:RegisterEvent("TRAIT_CONFIG_UPDATED", onTalents)
+    ns:RegisterEvent("PLAYER_SPECIALIZATION_CHANGED", onTalents)
 end
