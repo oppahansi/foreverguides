@@ -252,6 +252,10 @@ function UI.CreateCanvas(parent)
 
     local canvas = setmetatable({ scroll = scroll, content = content, y = 0, used = {}, free = {} }, Canvas)
     scroll:SetScript("OnSizeChanged", function(_, width)
+        if width == canvas.lastWidth then
+            return
+        end
+        canvas.lastWidth = width
         content:SetWidth(width)
         if canvas.onResize then
             canvas.onResize()

@@ -50,19 +50,34 @@ local function RenderPage(page, resetScroll)
         page.canvas = UI.CreateCanvas(body)
         page.canvas.scroll:Hide()
         page.canvas.onResize = function()
-            if current == page and frame:IsShown() then
+            if page.rendering then
+                -- Measuring text can resize the scroll frame mid-render; redraw once afterwards
+                -- instead of starting a second render inside this one (that drew the page twice).
+                page.resized = true
+            elseif current == page and frame:IsShown() then
                 RenderPage(page, false)
             end
         end
     end
     local canvas = page.canvas
+    page.rendering = true
     canvas:Reset()
-    if spec then
-        page.Render(canvas, spec)
-    else
-        canvas:Text(L["NO_DATA"])
-    end
+    local ok, err = pcall(function()
+        if spec then
+            page.Render(canvas, spec)
+        else
+            canvas:Text(L["NO_DATA"])
+        end
+    end)
     canvas:Finish()
+    page.rendering = false
+    if not ok then
+        geterrorhandler()(err)
+    elseif page.resized then
+        page.resized = false
+        RenderPage(page, false)
+        return
+    end
     if resetScroll then
         canvas:ScrollToTop()
     end
