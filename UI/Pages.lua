@@ -138,20 +138,43 @@ local function LevelingSteps(order, layout)
     return steps
 end
 
+local USE_LABELS = { raid = "Raid", pvp = "PvP", leveling = "Leveling" }
+
+local function RenderBuild(canvas, layout, build)
+    local tag = USE_LABELS[build.use]
+    canvas:Heading(
+        format(
+            "%s  %s%s",
+            build.name,
+            tag and Util.Color("[" .. L[tag] .. "] ", Util.ADDON_COLOR) or "",
+            Util.Color(build.split or "", Util.GREY)
+        )
+    )
+    if build.string then
+        canvas:CopyBox(TalentURL(build.string))
+        canvas:TalentTrees(layout, build.string)
+    end
+end
+
 local function RenderTalents(canvas, spec)
     local layout = ns.Data.class.talentTrees
     canvas:Heading(Util.ClassColored(spec.name) .. " - " .. L["Talents"])
     canvas:Note(L["Hover a talent for its tooltip. Copy the link to open the build in the Wowhead talent calculator."])
-    for _, build in ipairs(spec.talents) do
-        canvas:Heading(format("%s  %s", build.name, Util.Color(build.split or "", Util.GREY)))
+    -- Leveling builds also appear in every spec's list; they are shown once, in the leveling section.
+    local leveling = ns.Data.class.leveling or {}
+    local levelingStrings = {}
+    for _, build in ipairs(leveling) do
         if build.string then
-            canvas:CopyBox(TalentURL(build.string))
-            canvas:TalentTrees(layout, build.string)
+            levelingStrings[build.string] = true
+        end
+    end
+    for _, build in ipairs(spec.talents) do
+        if not (build.use == "leveling" and levelingStrings[build.string]) then
+            RenderBuild(canvas, layout, build)
         end
     end
 
-    local leveling = ns.Data.class.leveling
-    if leveling and #leveling > 0 then
+    if #leveling > 0 then
         canvas:Heading(L["Leveling talent orders"])
         canvas:Note(L["The first talent point comes at level 10 (level 5 with the Talented Legacy perk at 5/5)."])
         for _, build in ipairs(leveling) do
