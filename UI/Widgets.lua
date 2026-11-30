@@ -336,11 +336,15 @@ end
 
 -- info: { icon, text, right, indent, item = id | spell = id | tip = text, name, q, onClick }
 function Canvas:Row(info)
-    local indent = info.indent or 0
+    self:PlaceRow(info, info.indent or 0, self:Width() - (info.indent or 0) - 4)
+    self.y = self.y + ROW_HEIGHT + 2
+end
+
+function Canvas:PlaceRow(info, x, width)
     local row = self:Acquire("row")
     row.info = info
-    row:SetPoint("TOPLEFT", self.content, "TOPLEFT", indent, -self.y)
-    row:SetWidth(self:Width() - indent - 4)
+    row:SetPoint("TOPLEFT", self.content, "TOPLEFT", x, -self.y)
+    row:SetWidth(width)
     local icon = RowIcon(info)
     if icon ~= false then
         row.icon:SetTexture(Util.IconPath(icon))
@@ -352,8 +356,22 @@ function Canvas:Row(info)
     end
     row.label:SetText(info.text or "")
     row.right:SetText(info.right or "")
-    self.y = self.y + ROW_HEIGHT + 2
     return row
+end
+
+-- Rows in `columns` columns, filled top to bottom then left to right (reading order of a list).
+function Canvas:RowGrid(infos, columns, indent)
+    indent = indent or 0
+    local gap = 16
+    local width = (self:Width() - indent - 4 - gap * (columns - 1)) / columns
+    local perColumn = math.ceil(#infos / columns)
+    local top = self.y
+    for i, info in ipairs(infos) do
+        local column = math.floor((i - 1) / perColumn)
+        self.y = top + ((i - 1) % perColumn) * (ROW_HEIGHT + 2)
+        self:PlaceRow(info, indent + column * (width + gap), width)
+    end
+    self.y = top + perColumn * (ROW_HEIGHT + 2)
 end
 
 -- A read-only box with selectable text (talent strings, links).

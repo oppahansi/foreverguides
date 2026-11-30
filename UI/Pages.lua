@@ -106,6 +106,38 @@ local function TalentURL(talentString)
     return format("https://www.wowhead.com/classic/talent-calc/%s/%s", token, talentString)
 end
 
+-- Leveling order as rows: consecutive points into the same talent share one row
+-- ("10-12  Improved Rend  3/3"), with the talent's icon and its rank after those points.
+local function LevelingSteps(order, layout)
+    local byName = {}
+    for _, tree in ipairs(layout or {}) do
+        for _, talent in ipairs(tree.talents) do
+            byName[talent.name] = talent
+        end
+    end
+    local steps, ranks = {}, {}
+    local i = 1
+    while i <= #order do
+        local name = order[i]
+        local last = i
+        while order[last + 1] == name do
+            last = last + 1
+        end
+        ranks[name] = (ranks[name] or 0) + (last - i + 1)
+        local talent = byName[name]
+        local first, final = 9 + i, 9 + last
+        local levels = first == final and tostring(first) or (first .. "-" .. final)
+        steps[#steps + 1] = {
+            icon = talent and talent.icon or false,
+            spell = talent and talent.spell,
+            text = Util.Color(levels, Util.YELLOW) .. "  " .. name,
+            right = talent and Util.Color(ranks[name] .. "/" .. talent.max, Util.GREY) or nil,
+        }
+        i = last + 1
+    end
+    return steps
+end
+
 local function RenderTalents(canvas, spec)
     local layout = ns.Data.class.talentTrees
     canvas:Heading(Util.ClassColored(spec.name) .. " - " .. L["Talents"])
@@ -128,11 +160,8 @@ local function RenderTalents(canvas, spec)
                 canvas:CopyBox(TalentURL(build.string))
                 canvas:TalentTrees(layout, build.string)
             end
-            local parts = {}
-            for i, talent in ipairs(build.order) do
-                parts[#parts + 1] = Util.Color(tostring(9 + i), Util.GREY) .. " " .. talent
-            end
-            canvas:Text(table.concat(parts, "   "), { font = "GameFontHighlightSmall", indent = 4, gap = 8 })
+            canvas:Subheading(L["Order"], 4)
+            canvas:RowGrid(LevelingSteps(build.order, layout), 2, 8)
         end
     end
 end
