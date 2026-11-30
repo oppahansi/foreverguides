@@ -24,6 +24,7 @@ local DEFAULTS = {
             showEP = true, -- EP line for listed items
             estimateEP = true, -- estimated EP for items the guide does not list
             otherSpecs = false, -- also show ranks for your class's other specs
+            otherClasses = false, -- also show ranks for the other classes' specs
             upgrade = true, -- mark items that beat what you have equipped
         },
         dungeon = {

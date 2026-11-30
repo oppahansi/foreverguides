@@ -66,6 +66,25 @@ local function AddLines(tooltip, itemId, link)
             end
         end
     end
+
+    if opts.otherClasses then
+        local classes = ns.Data:GetOtherClassRanks(itemId)
+        for _, class in ipairs(classes or {}) do
+            local parts = {}
+            for _, spec in ipairs(class.specs) do
+                local rank = spec.bis and Util.Color(L["BiS"], Util.ORANGE)
+                    or Util.Color(format(L["RANK_N"], spec.rank), Util.YELLOW)
+                parts[#parts + 1] = spec.name .. " " .. rank
+            end
+            tooltip:AddLine(
+                Util.Color(class.name, class.color) .. ": " .. table.concat(parts, ", "),
+                0.8,
+                0.8,
+                0.8,
+                true
+            )
+        end
+    end
 end
 
 local function ItemFromTooltip(tooltip, data)

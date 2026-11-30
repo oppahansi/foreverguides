@@ -5,7 +5,7 @@ A World of Warcraft addon for **WoW Forever** that brings the
 
 - **Gear check:** your equipped items against the guide's ranked picks for your spec (BiS, rank, off-list, empty).
 - **Tooltips:** "BiS Head", "#3 Rings", the item's EP and an *Upgrade* marker on every item tooltip, plus an estimated EP
-  (`~`) for items the guide does not list.
+  (`~`) for items the guide does not list. Optionally the ranks for your other specs and for other classes.
 - **Dungeon helper:** when you enter a guide dungeon, the bosses that drop upgrades for you, in chat and in a small window.
 - **Guide window:** gear, talents (with Wowhead talent calculator links), leveling talent orders, rotation priority,
   enchants, consumables, dungeon drops and Legacy perk builds.
@@ -22,6 +22,7 @@ Your spec is detected from your talent points. Pick another one in the window or
 | `/fg spec <key>` / `/fg spec auto` | Choose a spec, or go back to detecting it from talents |
 | `/fg check` | Print a gear summary and the BiS item for every slot that is not BiS |
 | `/fg dungeon` | List the upgrades in the dungeon you are in |
+| `/fg ep <item link>` | Show how the EP estimate for an item is made, next to the guide's value |
 
 ## Install
 

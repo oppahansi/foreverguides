@@ -54,6 +54,12 @@ local function BuildControls(parent)
     )
     Check("tooltip", "upgrade", L["Mark upgrades over your equipped items"])
     Check("tooltip", "otherSpecs", L["Also show ranks for your class's other specs"])
+    Check(
+        "tooltip",
+        "otherClasses",
+        L["Also show ranks for other classes"],
+        L["One line per class that lists the item, e.g. for gear you could pass on to a friend or an alt."]
+    )
 
     y = y - 8
     Header(L["Dungeons"])

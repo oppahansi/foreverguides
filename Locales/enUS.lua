@@ -11,7 +11,8 @@ ns.L = L
 
 -- Keys are the English text, so only strings with formatting or a different wording need entries here.
 L["SLASH_HELP"] = "Commands: /fg (window), /fg options, /fg gear | talents | rotation | enchants | consumables"
-    .. " | dungeons | legacy, /fg spec <key|auto>, /fg check (gear summary), /fg dungeon (upgrades here)"
+    .. " | dungeons | legacy, /fg spec <key|auto>, /fg check (gear summary), /fg dungeon (upgrades here),"
+    .. " /fg ep <item link> (how an item's EP is estimated)"
 L["NO_DATA"] = "There is no guide data for your class."
 L["SPEC_SET"] = "Spec set to %s."
 L["SPEC_AUTO"] = "Spec follows your talents (now: %s)."
@@ -21,3 +22,5 @@ L["DUNGEON_NONE"] = "%s: no upgrades for %s."
 L["NOT_IN_DUNGEON"] = "You are not in a dungeon from the guide."
 L["GEAR_SUMMARY"] = "%s: %d of %d slots BiS, %d listed, %d off-list, %d empty."
 L["RANK_N"] = "#%d"
+L["EP_USAGE"] = "Usage: /fg ep <shift-click an item>"
+L["EP_NOT_CACHED"] = "The client has not loaded that item yet. Try again in a moment."

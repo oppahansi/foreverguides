@@ -10,5 +10,8 @@ First version.
 - Dungeon helper: on entering a guide dungeon, lists the bosses that drop upgrades for you, in chat and in a small window.
 - Guide window (`/fg`): gear, talents with Wowhead links, leveling talent orders, rotation, enchants, consumables,
   dungeon drops and Legacy perk builds.
-- Spec detection from your talent points, with a manual choice per character.
+- Tooltip option to show the ranks for other classes' specs, one line per class (off by default).
+- Estimated EP reads the item's "Equip:" lines (hit, crit, spell damage, healing, ...) and converts them the way the
+  guide does; `/fg ep <item link>` shows how an item's estimate is made.
+- Spec detection from your talent points (trait API), with a manual choice per character.
 - Guide data from the WoW Forever guides of 2026-11-30.

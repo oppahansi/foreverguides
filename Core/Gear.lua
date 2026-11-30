@@ -54,7 +54,159 @@ local WEAPON_DPS = {
     INVTYPE_THROWN = "RangedDps",
 }
 
-local epCache = {} -- [specKey][link] = ep
+-- Weight lookup with a fallback for stats some specs weight under another name.
+local WEIGHT_FALLBACK = {
+    Hit = "SpellHitRating",
+    SpellHitRating = "Hit",
+    SpellCritRating = "Crit",
+}
+
+-- "Equip:" lines on Classic items give percentages or flat bonuses instead of ratings. The guide
+-- converts them the same way (pipeline/data.py): 1% hit = 10 rating, 1% crit = 14, dodge 12,
+-- parry 15, block 5, expertise 10. Patterns are matched against the text after "Equip: ".
+local EQUIP_PATTERNS = {
+    { "^Improves your chance to hit with spells by (%d+)%%", "Hit", 10 },
+    { "^Improves your chance to hit by (%d+)%%", "Hit", 10 },
+    { "^Improves your chance to get a critical strike with spells by (%d+)%%", "SpellCritRating", 14 },
+    { "^Improves your chance to get a critical strike by (%d+)%%", "Crit", 14 },
+    { "^Increases damage and healing done by magical spells and effects by up to (%d+)", "Spell power", 1 },
+    { "^Increases damage and healing done by magical spells and effects by up to (%d+)", "Healing", 1 },
+    { "^Increases healing done by spells and effects by up to (%d+)", "Healing", 1 },
+    { "^%+(%d+) ranged Attack Power", "RAP", 1 },
+    { "^%+(%d+) Attack Power", "AP", 1 },
+    { "^Restores (%d+) mana per 5 sec", "MP5", 1 },
+    { "^Increased Defense %+(%d+)", "Def", 1 },
+    { "^Increases your chance to dodge an attack by (%d+)%%", "Dodge", 12 },
+    { "^Increases your chance to parry an attack by (%d+)%%", "Parry", 15 },
+    { "^Increases your chance to block attacks with a shield by (%d+)%%", "Block", 5 },
+    { "^Increases the block value of your shield by (%d+)", "Block value", 1 },
+    { "^Increases your expertise by (%d+)", "Exp", 10 },
+}
+local SCHOOL_PATTERN = "^Increases damage done by (%a+) spells and effects by up to (%d+)"
+
+local EQUIP_PREFIX = (ITEM_SPELL_TRIGGER_ONEQUIP or "Equip:") .. " "
+
+local scanTooltip
+
+-- Left-hand tooltip lines of an item link.
+local function TooltipLines(link)
+    local lines = {}
+    if C_TooltipInfo and C_TooltipInfo.GetHyperlink then
+        local data = C_TooltipInfo.GetHyperlink(link)
+        for _, line in ipairs(data and data.lines or {}) do
+            if line.leftText then
+                lines[#lines + 1] = line.leftText
+            end
+        end
+        return lines
+    end
+    if not scanTooltip then
+        scanTooltip = CreateFrame("GameTooltip", "ForeverGuidesScanTooltip", nil, "GameTooltipTemplate")
+        scanTooltip:SetOwner(WorldFrame, "ANCHOR_NONE")
+    end
+    scanTooltip:ClearLines()
+    scanTooltip:SetHyperlink(link)
+    for i = 1, scanTooltip:NumLines() do
+        local fs = _G["ForeverGuidesScanTooltipTextLeft" .. i]
+        local text = fs and fs:GetText()
+        if text then
+            lines[#lines + 1] = text
+        end
+    end
+    return lines
+end
+
+-- Stats from an item's "Equip:" lines: { [guideStat] = value }, plus the lines that matched no pattern.
+local function EquipStats(link)
+    local stats, unparsed = {}, {}
+    for _, text in ipairs(TooltipLines(link)) do
+        if text:sub(1, #EQUIP_PREFIX) == EQUIP_PREFIX then
+            local effect = text:sub(#EQUIP_PREFIX + 1)
+            local found = false
+            for _, p in ipairs(EQUIP_PATTERNS) do
+                local value = effect:match(p[1])
+                if value then
+                    stats[p[2]] = (stats[p[2]] or 0) + tonumber(value) * p[3]
+                    found = true
+                end
+            end
+            local school, value = effect:match(SCHOOL_PATTERN)
+            if school then
+                local name = school .. " dmg"
+                stats[name] = (stats[name] or 0) + tonumber(value)
+                found = true
+            end
+            if not found then
+                unparsed[#unparsed + 1] = effect
+            end
+        end
+    end
+    return stats, unparsed
+end
+
+-- All stats of an item by guide stat name. Equip lines replace GetItemStats values of the same
+-- stat, so a client that already reports them is not counted twice.
+-- Returns stats, unmappedKeys, unparsedEquipLines; nil if the client has not cached the item yet.
+function Gear:ReadItemStats(link)
+    local raw = GetItemStats and GetItemStats(link)
+    if not raw then
+        return nil
+    end
+    local stats, unknown = {}, {}
+    for key, value in pairs(raw) do
+        local name = STAT_KEYS[key]
+        if type(name) == "table" then
+            name = name[2] -- the shared name; WEIGHT_FALLBACK maps it for specs that use the other one
+        end
+        if name then
+            stats[name] = (stats[name] or 0) + value
+        elseif key == "ITEM_MOD_DAMAGE_PER_SECOND_SHORT" then
+            local dpsName = WEAPON_DPS[select(4, GetItemInfoInstant(link))]
+            if dpsName then
+                stats[dpsName] = value
+            end
+        else
+            unknown[#unknown + 1] = key .. "=" .. tostring(value)
+        end
+    end
+    local equip, unparsed = EquipStats(link)
+    for name, value in pairs(equip) do
+        stats[name] = value
+    end
+    return stats, unknown, unparsed
+end
+
+local function WeightFor(spec, name)
+    local w = spec.weights[name] or (spec.pseudo and spec.pseudo[name])
+    if not w and WEIGHT_FALLBACK[name] then
+        w = spec.weights[WEIGHT_FALLBACK[name]]
+    end
+    return w
+end
+
+-- Estimated EP from the item's own stats.
+-- Returns ep (nil if no stat is weighted), breakdown { {stat, value, weight} }, unmappedKeys, unparsedLines.
+-- Returns nothing if the client has not cached the item yet.
+function Gear:EstimateEP(spec, link)
+    local stats, unknown, unparsed = self:ReadItemStats(link)
+    if not stats then
+        return
+    end
+    local ep, breakdown = 0, {}
+    for name, value in pairs(stats) do
+        local w = WeightFor(spec, name)
+        if w and w ~= 0 then
+            ep = ep + w * value
+            breakdown[#breakdown + 1] = { stat = name, value = value, weight = w }
+        end
+    end
+    table.sort(breakdown, function(a, b)
+        return a.value * a.weight > b.value * b.weight
+    end)
+    return #breakdown > 0 and ep or nil, breakdown, unknown, unparsed
+end
+
+local epCache = {} -- [specKey][link] = ep or false
 
 -- EP of an item for a spec: the guide's value for listed items, otherwise an estimate from the
 -- item's stats and the spec's weights. Returns ep, isEstimate.
@@ -74,37 +226,12 @@ function Gear:GetEP(spec, itemId, link)
     if cache[link] ~= nil then
         return cache[link] or nil, true
     end
-
-    local stats = GetItemStats and GetItemStats(link)
-    if not stats then
+    local ep, breakdown = self:EstimateEP(spec, link)
+    if not breakdown then
         return nil -- not cached by the client yet; do not remember the miss
     end
-    local weights, pseudo = spec.weights, spec.pseudo
-    local ep, matched = 0, false
-    for key, value in pairs(stats) do
-        local name = STAT_KEYS[key]
-        local weight
-        if type(name) == "table" then
-            for _, candidate in ipairs(name) do
-                weight = weight or weights[candidate]
-            end
-        elseif name then
-            weight = weights[name]
-        end
-        if weight then
-            ep = ep + weight * value
-            matched = true
-        elseif key == "ITEM_MOD_DAMAGE_PER_SECOND_SHORT" and pseudo then
-            local equipLoc = select(4, GetItemInfoInstant(link))
-            local w = pseudo[WEAPON_DPS[equipLoc] or ""]
-            if w then
-                ep = ep + w * value
-                matched = true
-            end
-        end
-    end
-    cache[link] = matched and ep or false
-    return matched and ep or nil, true
+    cache[link] = ep or false
+    return ep, true
 end
 
 -- Rank of what is equipped in a group: the worst equipped rank (math.huge if something

@@ -134,6 +134,59 @@ function Data:Load(token)
     self.class = class
 end
 
+-- ---------------------------------------------------------------------------
+-- Cross-class item ranks (Data/ItemIndex.lua), built on first use.
+-- ---------------------------------------------------------------------------
+
+local indexLoader, itemIndex
+local parsed = {} -- [itemId] = list or false
+
+function Data:RegisterItemIndex(loader)
+    indexLoader = loader
+end
+
+-- Ranks of an item for every class except the player's:
+-- { { token, name, color, specs = { { name, rank, bis } } } } in class order, or nil.
+function Data:GetOtherClassRanks(itemId)
+    if not itemIndex then
+        if not indexLoader then
+            return nil
+        end
+        itemIndex = indexLoader()
+        indexLoader = nil
+    end
+    local cached = parsed[itemId]
+    if cached ~= nil then
+        return cached or nil
+    end
+    local encoded = itemIndex.items[itemId]
+    local result = false
+    if encoded then
+        local own = self.class and self.class.token
+        local byClass = {}
+        result = {}
+        for specIndex, flag, rank in encoded:gmatch("(%d+):(b?)(%d+)") do
+            local spec = itemIndex.specs[tonumber(specIndex)]
+            local token = spec[1]
+            if token ~= own then
+                local entry = byClass[token]
+                if not entry then
+                    local class = itemIndex.classes[token]
+                    entry = { token = token, name = class.name, color = class.color, specs = {} }
+                    byClass[token] = entry
+                    result[#result + 1] = entry
+                end
+                entry.specs[#entry.specs + 1] = { name = spec[3], rank = tonumber(rank), bis = flag == "b" }
+            end
+        end
+        if #result == 0 then
+            result = false
+        end
+    end
+    parsed[itemId] = result
+    return result or nil
+end
+
 function Data:HasData()
     return self.class ~= nil
 end
