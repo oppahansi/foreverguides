@@ -1445,12 +1445,12 @@ return {
         prepull = {
           {
             at = "((Arcane Wrath cast time + GCD) × -1)",
-            text = "Cast Read Leyline",
+            text = "Read Leyline",
             link = { t = "spell", id = 1259705 },
           },
           {
             at = "(Arcane Wrath cast time × -1)",
-            text = "Cast Arcane Wrath",
+            text = "Arcane Wrath",
             link = { t = "spell", id = 1326082 },
           },
         },
@@ -1461,28 +1461,24 @@ return {
             steps = {
               {
                 text = "In order: Read Leyline, then Channel Evocation",
-                when = "not Energized is up and knows Read Leyline",
+                when = "Energized is not up and knows Read Leyline",
               },
               {
                 text = "Channel Evocation",
-                when = "(not knows Read Leyline or not Read Leyline is ready or Energized is up)",
+                when = "not knows Read Leyline or Read Leyline is not ready or Energized is up",
                 link = { t = "spell", id = 12051 },
               },
             },
           },
           {
             text = "Use every other cooldown when ready",
-            when = "(Missile Barrage is up or Arcane Wrath is ready)",
+            when = "Missile Barrage is up or Arcane Wrath is ready",
           },
-          {
-            text = "Cast Arcane Missiles",
-            when = "Missile Barrage is up",
-            link = { t = "spell", id = 10212 },
-          },
+          { text = "Arcane Missiles", when = "Missile Barrage is up", link = { t = "spell", id = 10212 } },
           { text = "In order: Presence of Mind, then Arcane Wrath", when = "Arcane Wrath is ready" },
-          { text = "Cast Arcane Wrath", link = { t = "spell", id = 1326082 } },
-          { text = "Cast Fire Blast", link = { t = "spell", id = 10199 } },
-          { text = "Cast Arcane Blast", link = { t = "spell", id = 1239700 } },
+          { text = "Arcane Wrath", link = { t = "spell", id = 1326082 } },
+          { text = "Fire Blast", link = { t = "spell", id = 10199 } },
+          { text = "Arcane Blast", link = { t = "spell", id = 1239700 } },
         },
       },
       consumables = {
@@ -3068,7 +3064,7 @@ return {
           "Combustion with trinkets and potions in your damage windows. Use Evocation or mana potions on long fights; Mage Armor is the only mana regeneration tool Fire has.",
           "AoE: Flamestrike, Blast Wave and Arcane Explosion.",
         },
-        prepull = { { at = "(Pyroblast cast time × -1)", text = "Cast Pyroblast", link = { t = "spell", id = 18809 } } },
+        prepull = { { at = "(Pyroblast cast time × -1)", text = "Pyroblast", link = { t = "spell", id = 18809 } } },
         priority = {
           {
             text = "Evocation",
@@ -3076,43 +3072,39 @@ return {
             steps = {
               {
                 text = "In order: Read Leyline, then Channel Evocation",
-                when = "not Energized is up and knows Read Leyline",
+                when = "Energized is not up and knows Read Leyline",
               },
               {
                 text = "Channel Evocation",
-                when = "(not knows Read Leyline or not Read Leyline is ready or Energized is up)",
+                when = "not knows Read Leyline or Read Leyline is not ready or Energized is up",
                 link = { t = "spell", id = 12051 },
               },
             },
           },
           {
-            text = "Cast Pyroblast",
+            text = "Pyroblast",
             when = "Heating Up stacks = 3 and not casting Pyroblast",
             link = { t = "spell", id = 18809 },
           },
-          { text = "Cast Fire Blast", link = { t = "spell", id = 10199 } },
+          { text = "Fire Blast", link = { t = "spell", id = 10199 } },
           {
-            text = "Cast Scorch",
+            text = "Scorch",
             when = "(Fire Vulnerability stacks < 5 or Fire Vulnerability time left < 5) and (Fire Vulnerability stacks < 4 or not casting Scorch)",
             link = { t = "spell", id = 10207 },
           },
           { text = "Use every other cooldown when ready", when = "Fire Vulnerability stacks = 5" },
           {
-            text = "Cast Arcane Blast",
+            text = "Arcane Blast",
             when = "(Arcane Blast is down or Arcane Blast time left < Arcane Blast cast time) and not casting Arcane Blast",
             link = { t = "spell", id = 1239700 },
           },
+          { text = "Arcane Missiles", when = "Missile Barrage is up", link = { t = "spell", id = 10212 } },
           {
-            text = "Cast Arcane Missiles",
-            when = "Missile Barrage is up",
-            link = { t = "spell", id = 10212 },
-          },
-          {
-            text = "Cast Fireball",
+            text = "Fireball",
             when = "Fire Blast cooldown left ≥ Fireball cast time",
             link = { t = "spell", id = 10151 },
           },
-          { text = "Cast Scorch", link = { t = "spell", id = 10207 } },
+          { text = "Scorch", link = { t = "spell", id = 10207 } },
         },
       },
       consumables = {
@@ -4688,22 +4680,22 @@ return {
         prepull = {
           {
             at = "(((Frostbolt cast time + Frostbolt travel time) + GCD) × -1)",
-            text = "Cast Ice Barrier",
+            text = "Ice Barrier",
             link = { t = "spell", id = 13033 },
           },
           {
             at = "((Frostbolt cast time + Frostbolt travel time) × -1)",
-            text = "Cast Frostbolt",
+            text = "Frostbolt",
             link = { t = "spell", id = 10181 },
           },
-          { at = "(Blink duration × -1)", text = "Cast Blink", link = { t = "spell", id = 1953 } },
+          { at = "(Blink duration × -1)", text = "Blink", link = { t = "spell", id = 1953 } },
         },
         priority = {
           {
             text = "Mana Tools",
             when = "mana % ≤ 5%",
             steps = {
-              { text = "Cast Read Leyline", link = { t = "spell", id = 1259705 } },
+              { text = "Read Leyline", link = { t = "spell", id = 1259705 } },
               { text = "Channel Evocation", link = { t = "spell", id = 12051 } },
             },
           },
@@ -4713,45 +4705,33 @@ return {
             when = "targets ≥ 3",
             steps = {
               {
-                text = "Cast Cone of Cold",
+                text = "Cone of Cold",
                 when = "Fingers of Frost stacks ≥ 1",
                 link = { t = "spell", id = 10161 },
               },
               {
-                text = "Cast Ice Lance",
+                text = "Ice Lance",
                 when = "Fingers of Frost stacks ≥ 1",
                 link = { t = "spell", id = 1240047 },
               },
               {
-                text = "Cast Cold Snap",
+                text = "Cold Snap",
                 when = "Cone of Cold cooldown left ≥ 5",
                 link = { t = "spell", id = 12472 },
               },
-              { text = "Cast Ice Barrier", when = "Ice Barrier is down", link = { t = "spell", id = 13033 } },
-              { text = "Cast Blizzard", link = { t = "spell", id = 10187 } },
+              { text = "Ice Barrier", when = "Ice Barrier is down", link = { t = "spell", id = 13033 } },
+              { text = "Blizzard", link = { t = "spell", id = 10187 } },
             },
           },
+          { text = "Cold Snap", when = "Cone of Cold cooldown left ≥ 7", link = { t = "spell", id = 12472 } },
+          { text = "Cone of Cold", when = "Winter's Chill stacks = 5", link = { t = "spell", id = 10161 } },
           {
-            text = "Cast Cold Snap",
-            when = "Cone of Cold cooldown left ≥ 7",
-            link = { t = "spell", id = 12472 },
-          },
-          {
-            text = "Cast Cone of Cold",
-            when = "Winter's Chill stacks = 5",
-            link = { t = "spell", id = 10161 },
-          },
-          {
-            text = "Cast Ice Lance",
+            text = "Ice Lance",
             when = "Fingers of Frost stacks = 1 and casting Frostbolt",
             link = { t = "spell", id = 1240047 },
           },
-          {
-            text = "Cast Ice Barrier",
-            when = "Frigid Power time left ≤ 3",
-            link = { t = "spell", id = 13033 },
-          },
-          { text = "Cast Frostbolt", link = { t = "spell", id = 10181 } },
+          { text = "Ice Barrier", when = "Frigid Power time left ≤ 3", link = { t = "spell", id = 13033 } },
+          { text = "Frostbolt", link = { t = "spell", id = 10181 } },
         },
       },
       consumables = {

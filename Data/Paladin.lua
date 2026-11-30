@@ -1395,41 +1395,13 @@ return {
           {
             at = "-20s",
             text = "Activate assigned aura",
-            steps = { { text = "Cast Retribution Aura", link = { t = "spell", id = 10301 } } },
+            steps = { { text = "Retribution Aura", link = { t = "spell", id = 10301 } } },
           },
-          { at = "-20s", text = "Move to \"Pull range\" (25) yards" },
-          {
-            at = "-3s",
-            text = "Prep Seal of Command",
-            steps = {
-              {
-                text = "Cast Seal of Command",
-                when = "not option \"Has assigned judgement\" is on and option \"Use Seal of Command\" is on and not [MCP twist]",
-                link = { t = "spell", id = 20920 },
-              },
-            },
-          },
+          { at = "-20s", text = "Move to 25 yards" },
           {
             at = "-1.5s",
-            text = "Prep Seal of Righteousness",
-            steps = {
-              {
-                text = "Cast Seal of Righteousness",
-                when = "not option \"Has assigned judgement\" is on and ([MCP twist] or option \"Use Seal of Righteousness\" is on and (not option \"Use Seal of Command\" is on or not you have Seal of Command))",
-                link = { t = "spell", id = 21084 },
-              },
-            },
-          },
-          {
-            at = "-1.5s",
-            text = "Cast assigned judgement",
-            steps = {
-              {
-                text = "Cast Seal of the Crusader",
-                when = "option \"Has assigned judgement\" is on",
-                link = { t = "spell", id = 21082 },
-              },
-            },
+            text = "assigned judgement",
+            steps = { { text = "Seal of the Crusader", link = { t = "spell", id = 21082 } } },
           },
         },
         priority = {
@@ -1438,36 +1410,24 @@ return {
             when = "not Holy Strike in range",
             steps = {
               {
-                text = "Sequence \"move1\"",
-                when = "option \"Has assigned judgement\" is on and you have Seal of Command and (option \"Use Seal of Command\" is on or not option \"Use Seal of Righteousness\" is on or you have Unsealed Wrath) and not [MCP twist] and not sequence(\"move1\") is complete",
+                text = "In this order",
+                when = "you have Seal of Command and not [MCP twist] and not \"move1\") is complete",
                 steps = {
-                  { text = "Move to \"Melee range\" (5) yards" },
+                  { text = "Move to 5 yards" },
                   { text = "Wait until Judgement in range" },
-                  { text = "Cast Judgement", link = { t = "spell", id = 428490 } },
-                  { text = "Wait input delay" },
-                  { text = "Cast Seal of Command", link = { t = "spell", id = 20920 } },
+                  { text = "Judgement", link = { t = "spell", id = 428490 } },
+                  { text = "Seal of Command", link = { t = "spell", id = 20920 } },
                   { text = "Wait until Holy Strike in range" },
                 },
               },
               {
-                text = "Sequence \"move2\"",
-                when = "option \"Has assigned judgement\" is on and ([MCP twist] or not you have Unsealed Wrath or not you have Seal of Command or not option \"Use Seal of Command\" is on) and not sequence(\"move2\") is complete",
+                text = "In this order",
+                when = "([MCP twist] or not you have Unsealed Wrath or not you have Seal of Command) and not \"move2\") is complete",
                 steps = {
-                  { text = "Move to \"Melee range\" (5) yards" },
+                  { text = "Move to 5 yards" },
                   { text = "Wait until Judgement in range" },
-                  { text = "Cast Judgement", link = { t = "spell", id = 428490 } },
-                  { text = "Wait input delay" },
-                  { text = "Cast Seal of Righteousness", link = { t = "spell", id = 21084 } },
-                  { text = "Wait until Holy Strike in range" },
-                },
-              },
-              {
-                text = "Sequence \"move3\"",
-                when = "not option \"Has assigned judgement\" is on and not sequence(\"move3\") is complete",
-                steps = {
-                  { text = "Move to \"Melee range\" (5) yards" },
-                  { text = "Wait until Judgement in range" },
-                  { text = "Cast Judgement", link = { t = "spell", id = 428490 } },
+                  { text = "Judgement", link = { t = "spell", id = 428490 } },
+                  { text = "Seal of Righteousness", link = { t = "spell", id = 21084 } },
                   { text = "Wait until Holy Strike in range" },
                 },
               },
@@ -1477,27 +1437,23 @@ return {
             text = "MCP swap",
             steps = { { text = "Swap to weapon set n", when = "[Should swap from MCP]" } },
           },
-          { text = "Cast Judgement", when = "Seal of Fury is down", link = { t = "spell", id = 428490 } },
+          { text = "Judgement", when = "Seal of Fury is down", link = { t = "spell", id = 428490 } },
           { text = "Use other cooldowns", when = "current time ≥ \"Delay Major CDs\" (0s)" },
           {
-            text = "Cast Hammer of Wrath",
-            when = "Hammer of Wrath cast time == 0s or auto time since last(main hand auto) < 0 2s",
+            text = "Hammer of Wrath",
+            when = "Hammer of Wrath cast time == 0s or auto time since last(main hand auto) < 0.2s",
             link = { t = "spell", id = 24275 },
           },
+          { text = "Holy Strike", when = "[Judge realism protection]", link = { t = "spell", id = 10333 } },
+          { text = "Seal of Fury", when = "[Should swap to SoF]", link = { t = "spell", id = 1311656 } },
           {
-            text = "Cast Holy Strike",
-            when = "[Judge realism protection]",
-            link = { t = "spell", id = 10333 },
-          },
-          { text = "Cast Seal of Fury", when = "[Should swap to SoF]", link = { t = "spell", id = 1311656 } },
-          {
-            text = "Cast Seal of Righteousness",
+            text = "Seal of Righteousness",
             when = "[Should swap to SoR from SoF]",
             link = { t = "spell", id = 21084 },
           },
-          { text = "Cast Seal of Command", when = "[Should refresh SoC]", link = { t = "spell", id = 20920 } },
+          { text = "Seal of Command", when = "[Should refresh SoC]", link = { t = "spell", id = 20920 } },
           {
-            text = "Cast Seal of Righteousness",
+            text = "Seal of Righteousness",
             when = "[Should refresh SoR]",
             link = { t = "spell", id = 21084 },
           },
@@ -1505,7 +1461,7 @@ return {
             text = "Consecration",
             steps = {
               {
-                text = "Cast Consecration",
+                text = "Consecration",
                 when = "current mana percent ≥ 10%",
                 link = { t = "spell", id = 1280353 },
               },
@@ -1514,11 +1470,7 @@ return {
           {
             text = "Exorcism",
             steps = {
-              {
-                text = "Cast Exorcism",
-                when = "current mana percent ≥ 10%",
-                link = { t = "spell", id = 415073 },
-              },
+              { text = "Exorcism", when = "current mana percent ≥ 10%", link = { t = "spell", id = 415073 } },
             },
           },
         },
@@ -3156,20 +3108,20 @@ return {
           "Take a Greater Stoneshield Potion for hard-hitting phases.",
         },
         prepull = {
-          { at = "-20s", text = "Cast Righteous Fury", link = { t = "spell", id = 407627 } },
-          { at = "-18.5s", text = "Cast Retribution Aura", link = { t = "spell", id = 10301 } },
-          { at = "-1.5s", text = "Cast Seal of the Crusader", link = { t = "spell", id = 21082 } },
+          { at = "-20s", text = "Righteous Fury", link = { t = "spell", id = 407627 } },
+          { at = "-18.5s", text = "Retribution Aura", link = { t = "spell", id = 10301 } },
+          { at = "-1.5s", text = "Seal of the Crusader", link = { t = "spell", id = 21082 } },
         },
         priority = {
           { text = "Use other cooldowns" },
-          { text = "Cast Judgement", link = { t = "spell", id = 428490 } },
+          { text = "Judgement", link = { t = "spell", id = 428490 } },
           {
-            text = "Cast Swift Judgement",
+            text = "Swift Judgement",
             when = "Judgement time to ready ≤ Judgement full cooldown - input delay",
             link = { t = "spell", id = 1310994 },
           },
           {
-            text = "Cast Seal of Fury",
+            text = "Seal of Fury",
             when = "Seal of Fury remaining time < auto time to next(main hand auto) and Seal of Fury is down",
             link = { t = "spell", id = 1311656 },
           },
@@ -3177,15 +3129,15 @@ return {
             text = "# cast seal of righteousness",
             when = "Seal of Righteousness remaining time < auto time to next(main hand auto) and Seal of Righteousness is down",
           },
-          { text = "Cast Consecration", link = { t = "spell", id = 1280353 } },
+          { text = "Consecration", link = { t = "spell", id = 1280353 } },
           {
-            text = "Cast Holy Shock",
+            text = "Holy Shock",
             when = "not you have Consecrated Ground or Consecration is up",
             link = { t = "spell", id = 25903 },
           },
-          { text = "Cast Holy Shield", link = { t = "spell", id = 1239570 } },
-          { text = "Cast Holy Strike", link = { t = "spell", id = 10333 } },
-          { text = "Cast Exorcism", link = { t = "spell", id = 415073 } },
+          { text = "Holy Shield", link = { t = "spell", id = 1239570 } },
+          { text = "Holy Strike", link = { t = "spell", id = 10333 } },
+          { text = "Exorcism", link = { t = "spell", id = 415073 } },
         },
       },
       consumables = {

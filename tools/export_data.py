@@ -130,13 +130,151 @@ def link(l):
     return {"t": l["t"], "id": l["id"]}
 
 
-def rot_step(step):
-    out = {"text": step.get("text", ""), "when": step.get("when") or None, "link": link(step.get("link"))}
+# ---- rotation conditions
+#
+# The rotations are the sim's APLs: one list per class with switches ("Use Summon Hawk") that each
+# spec's sim profile turns on or off. Those switches are resolved here, so a spec only shows the
+# steps it really uses and no condition that is always true for it.
+
+SIM_ONLY_STEPS = ("Restart sequence", "Wait input delay", "Walk in")
+
+
+def split_top(expr, word):
+    """Splits at ` word ` outside brackets/quotes: "a and (b or c)" -> ["a", "(b or c)"]."""
+    parts, depth, quote, start, i, sep = [], 0, False, 0, 0, f" {word} "
+    while i < len(expr):
+        ch = expr[i]
+        if ch == '"':
+            quote = not quote
+        elif not quote and ch in "([":
+            depth += 1
+        elif not quote and ch in ")]":
+            depth -= 1
+        elif not quote and depth == 0 and expr.startswith(sep, i):
+            parts.append(expr[start:i])
+            i += len(sep)
+            start = i
+            continue
+        i += 1
+    parts.append(expr[start:])
+    return [p.strip() for p in parts]
+
+
+def switches(rot, class_key):
+    """Name -> True/False for the rotation's on/off switches."""
+    known = {}
+    for source in (rot.get("options") or {}, rot.get("variables") or {}):
+        for name, value in source.items():
+            if value in ("true", "false"):
+                known[name] = value == "true"
+    if class_key == "hunter":  # the hawk sequence's shorthand for two of the switches
+        known.setdefault("Use Summon Hawk", False)
+        known.setdefault("Use Arcane Shot", False)
+        known["~hawk"] = known["Use Summon Hawk"]
+        known["~arcane"] = known["Use Arcane Shot"]
+    return known
+
+
+def atom_value(atom, known):
+    negate = atom.startswith("not ")
+    core = atom[4:] if negate else atom
+    m = re.fullmatch(r'option "(.+)" is on', core) or re.fullmatch(r"\[(.+)\]", core)
+    name = m.group(1) if m else "~" + core
+    if name not in known:
+        return None
+    return known[name] != negate
+
+
+def wrapped(atom):
+    """True for "(…)" whose first bracket closes at the very end."""
+    if not (atom.startswith("(") and atom.endswith(")")):
+        return False
+    depth = 0
+    for i, ch in enumerate(atom):
+        depth += ch == "("
+        depth -= ch == ")"
+        if depth == 0 and i < len(atom) - 1:
+            return False
+    return True
+
+
+def resolve(expr, known):
+    """Returns True, False or the condition with every resolved switch removed."""
+    if not expr:
+        return True
+    ors = []
+    for disjunct in split_top(expr, "or"):
+        ands = []
+        dead = False
+        for atom in split_top(disjunct, "and"):
+            if wrapped(atom):
+                inner = resolve(atom[1:-1], known)  # a bracketed sub-condition
+                if inner is True:
+                    continue
+                if inner is False:
+                    dead = True
+                    break
+                ands.append(f"({inner})" if " or " in inner else inner)
+                continue
+            value = atom_value(atom, known)
+            if value is False:
+                dead = True
+                break
+            if value is None:
+                ands.append(atom)
+        if dead:
+            continue
+        if not ands:
+            return True
+        ors.append(" and ".join(ands))
+    if not ors:
+        return False
+    return " or ".join(ors) if len(ors) == 1 else " or ".join(f"({o})" if " and " in o else o for o in ors)
+
+
+def plain(expr):
+    """A few readable rewrites of the sim's wording."""
+    while wrapped(expr):
+        expr = expr[1:-1]
+    expr = re.sub(r"\bnot ([A-Z][\w' :-]*?) is (up|ticking|ready|known)\b", r"\1 is not \2", expr)
+    expr = expr.replace('sequence("', '"')
+    expr = re.sub(r'"[^"]+" \((\d+(?:\.\d+)?)\)', r"\1", expr)  # "Pull range" (25) -> 25
+    expr = re.sub(r"^current time ≥ (\d+s)$", r"after the first \1", expr)
+    expr = re.sub(r"\b(\d) (\d+[sm])\b", r"\1.\2", expr)  # the source drops decimal points: "1 5s"
+    return expr
+
+
+def plain_at(at):
+    """Pre-pull timing: "Sniper Shot cast time * -1" -> "pre-cast"."""
+    return "pre-cast" if "cast time * -1" in at else at
+
+
+def rot_step(step, known):
+    text = step.get("text", "")
+    if text.startswith(SIM_ONLY_STEPS):
+        return None
+    when = resolve(step.get("when") or "", known)
+    if when is False:
+        return None
+    if text.startswith("Cast "):
+        text = text[5:]
+    if text.startswith('Sequence "'):
+        text = "In this order"
+    text = plain(text)
+    out = {"text": text, "when": plain(when) if isinstance(when, str) else None, "link": link(step.get("link"))}
     if step.get("at"):
-        out = {"at": step["at"], **out}
-    if step.get("steps"):
-        out["steps"] = [rot_step(s) for s in step["steps"]]
+        out = {"at": plain_at(step["at"]), **out}
+    if step.get("steps") and text == "Track the target":
+        pass  # one tracking spell per creature type: the step says enough
+    elif step.get("steps"):
+        out["steps"] = rot_steps(step["steps"], known)
+        if not out["steps"]:
+            return None
     return out
+
+
+def rot_steps(steps, known):
+    return [x for x in (rot_step(s, known) for s in steps or []) if x]
 
 
 def split_points(split: str | None):
@@ -249,8 +387,8 @@ def shape_spec(s, class_key):
         "talents": [shape_talents(t) for t in talents],
         "rotation": {
             "summary": rot.get("summary") or [],
-            "prepull": [rot_step(x) for x in rot.get("prepull") or []],
-            "priority": [rot_step(x) for x in rot.get("priority") or []],
+            "prepull": rot_steps(rot.get("prepull"), switches(rot, class_key)),
+            "priority": rot_steps(rot.get("priority"), switches(rot, class_key)),
         },
         "consumables": [
             {

@@ -1454,7 +1454,7 @@ return {
         prepull = {
           {
             at = "((Shadow Bolt cast time + Shadow Bolt travel time) × -0.9)",
-            text = "Cast Shadow Bolt",
+            text = "Shadow Bolt",
             link = { t = "spell", id = 11661 },
           },
           { at = "-1s", text = "Send your pet in" },
@@ -1464,7 +1464,7 @@ return {
           {
             text = "Single/Multi Target Curse Logic",
             steps = {
-              { text = "Cast your assigned curse", when = "not your assigned curse is up" },
+              { text = "your assigned curse", when = "not your assigned curse is up" },
               {
                 text = "Switch target",
                 when = "your assigned curse is up and not your assigned curse is up on all targets and targets > 1",
@@ -1472,7 +1472,7 @@ return {
             },
           },
           {
-            text = "Cast Bane of Doom",
+            text = "Bane of Doom",
             when = "fight time left > [Doom tick] and targets > 1",
             link = { t = "spell", id = 603 },
           },
@@ -1481,23 +1481,23 @@ return {
             when = "targets = 1",
             steps = {
               {
-                text = "Cast Amplify Curse",
-                when = "not Bane of Agony is ticking and fight time left > 12",
+                text = "Amplify Curse",
+                when = "Bane of Agony is not ticking and fight time left > 12",
                 link = { t = "spell", id = 18288 },
               },
               {
-                text = "Cast Bane of Agony",
-                when = "not Bane of Agony is ticking and fight time left > 12",
+                text = "Bane of Agony",
+                when = "Bane of Agony is not ticking and fight time left > 12",
                 link = { t = "spell", id = 11713 },
               },
               {
-                text = "Cast Corruption",
-                when = "not Corruption is ticking and fight time left > 9",
+                text = "Corruption",
+                when = "Corruption is not ticking and fight time left > 9",
                 link = { t = "spell", id = 11672 },
               },
               {
-                text = "Cast Siphon Life",
-                when = "not Siphon Life is ticking and fight time left > dot base duration (Siphon Life) and Shadow Vulnerability is down and not Blood Fury is up and not channeling Wrack",
+                text = "Siphon Life",
+                when = "Siphon Life is not ticking and fight time left > dot base duration (Siphon Life) and Shadow Vulnerability is down and Blood Fury is not up and not channeling Wrack",
                 link = { t = "spell", id = 18881 },
               },
             },
@@ -1507,13 +1507,13 @@ return {
             when = "targets > 1",
             steps = {
               {
-                text = "Cast Amplify Curse",
-                when = "not Bane of Doom is ticking and (not Bane of Doom is ready or fight time left < [Doom tick]) and not Bane of Agony is ticking and targets < 5",
+                text = "Amplify Curse",
+                when = "Bane of Doom is not ticking and (Bane of Doom is not ready or fight time left < [Doom tick]) and Bane of Agony is not ticking and targets < 5",
                 link = { t = "spell", id = 18288 },
               },
               {
-                text = "Cast Bane of Agony",
-                when = "not Bane of Doom is ticking and not Bane of Agony is ticking and targets < 5",
+                text = "Bane of Agony",
+                when = "Bane of Doom is not ticking and Bane of Agony is not ticking and targets < 5",
                 link = { t = "spell", id = 11713 },
               },
               {
@@ -1521,13 +1521,13 @@ return {
                 when = "(Bane of Agony is ticking or Bane of Doom is ticking) and not your Bane is up on all targets and (your assigned curse is up or curse assignment) and targets < 5",
               },
               {
-                text = "Cast Corruption",
-                when = "not Corruption is ticking and fight time left > dot base duration (Corruption) and not [in 5y range of 3T]",
+                text = "Corruption",
+                when = "Corruption is not ticking and fight time left > dot base duration (Corruption) and not [in 5y range of 3T]",
                 link = { t = "spell", id = 11672 },
               },
               {
                 text = "Switch target",
-                when = "Corruption is ticking and not Corruption is ticking on all targets and (your assigned curse is up or curse assignment) and ((Bane of Agony is ticking or Bane of Doom is ticking) or not targets < 5) and fight time left > dot base duration (Corruption) and not [in 5y range of 3T]",
+                when = "Corruption is ticking and Corruption is not ticking on all targets and (your assigned curse is up or curse assignment) and ((Bane of Agony is ticking or Bane of Doom is ticking) or not targets < 5) and fight time left > dot base duration (Corruption) and not [in 5y range of 3T]",
               },
               {
                 text = "Switch target",
@@ -1536,58 +1536,58 @@ return {
             },
           },
           {
-            text = "Cast Shadow Bolt",
-            when = "(Shadow Trance is up or [Improved Shadow Bolt Known] and has Revelation and Revelation is up and (Shadow Vulnerability is down or Shadow Vulnerability time left < (Shadow Bolt cast time + Shadow Bolt travel time)))",
+            text = "Shadow Bolt",
+            when = "Shadow Trance is up or ([Improved Shadow Bolt Known] and has Revelation and Revelation is up and (Shadow Vulnerability is down or Shadow Vulnerability time left < (Shadow Bolt cast time + Shadow Bolt travel time)))",
             link = { t = "spell", id = 11661 },
           },
           {
-            text = "Cast Shadow Bolt",
-            when = "(Shadow Trance is up or [Improved Shadow Bolt Known] and has Revelation and Revelation is up and (Shadow Vulnerability is down or Shadow Vulnerability time left < (Shadow Bolt cast time + Shadow Bolt travel time)))",
+            text = "Shadow Bolt",
+            when = "Shadow Trance is up or ([Improved Shadow Bolt Known] and has Revelation and Revelation is up and (Shadow Vulnerability is down or Shadow Vulnerability time left < (Shadow Bolt cast time + Shadow Bolt travel time)))",
             link = { t = "spell", id = 11661 },
           },
           {
             text = "Cooldowns",
-            when = "(targets = 1 or [Amount of Dooms left] < 1 and not Bane of Doom is ticking or Bane of Doom is ticking)",
+            when = "targets = 1 or ([Amount of Dooms left] < 1 and Bane of Doom is not ticking) or Bane of Doom is ticking",
             steps = {
               {
-                text = "Cast Frozen Heart of the Mountain",
-                when = "(Bane of Doom time left < 15s and Bane of Doom is ticking or not Bane of Doom is ticking) and (targets > 1 or [Wrack Dots Up] and ([Amp Agony Up] or [Waiting Costs Frozen Heart]))",
+                text = "Frozen Heart of the Mountain",
+                when = "((Bane of Doom time left < 15s and Bane of Doom is ticking) or Bane of Doom is not ticking) and (targets > 1 or ([Wrack Dots Up] and ([Amp Agony Up] or [Waiting Costs Frozen Heart])))",
                 link = { t = "item", id = 249469 },
               },
               {
-                text = "Cast Major Spellblasting Potion",
-                when = "(Bane of Doom time left < 30s and Bane of Doom is ticking or not Bane of Doom is ticking) and (targets > 1 or [Wrack Dots Up] and ([Amp Agony Up] or [Waiting Costs Potion]))",
+                text = "Major Spellblasting Potion",
+                when = "((Bane of Doom time left < 30s and Bane of Doom is ticking) or Bane of Doom is not ticking) and (targets > 1 or ([Wrack Dots Up] and ([Amp Agony Up] or [Waiting Costs Potion])))",
                 link = { t = "item", id = 250937 },
               },
               {
-                text = "Cast Eureka!",
-                when = "(Bane of Doom time left < 8s and Bane of Doom is ticking or not Bane of Doom is ticking) and (targets > 1 or [Wrack Dots Up] and ([Amp Agony Up] or [Waiting Costs Eureka]))",
+                text = "Eureka!",
+                when = "((Bane of Doom time left < 8s and Bane of Doom is ticking) or Bane of Doom is not ticking) and (targets > 1 or ([Wrack Dots Up] and ([Amp Agony Up] or [Waiting Costs Eureka])))",
                 link = { t = "spell", id = 1259821 },
               },
               {
-                text = "Cast Blood Fury",
-                when = "(Bane of Doom time left < 15s and Bane of Doom is ticking or not Bane of Doom is ticking) and (targets > 1 or [Wrack Dots Up] and ([Amp Agony Up] or [Waiting Costs Blood Fury]))",
+                text = "Blood Fury",
+                when = "((Bane of Doom time left < 15s and Bane of Doom is ticking) or Bane of Doom is not ticking) and (targets > 1 or ([Wrack Dots Up] and ([Amp Agony Up] or [Waiting Costs Blood Fury])))",
                 link = { t = "spell", id = 20572 },
               },
               {
-                text = "Cast Life Tap",
-                when = "(Bane of Doom time left < 22s or not Bane of Doom is ticking) and mana < 1800 and fight time left > 60s",
+                text = "Life Tap",
+                when = "(Bane of Doom time left < 22s or Bane of Doom is not ticking) and mana < 1800 and fight time left > 60s",
                 link = { t = "spell", id = 11689 },
               },
             },
           },
           {
-            text = "Cast Death Coil",
+            text = "Death Coil",
             when = "(Shadow Bolt cast time + Shadow Bolt travel time) > fight time left",
             link = { t = "spell", id = 17926 },
           },
           {
-            text = "Cast Life Tap",
+            text = "Life Tap",
             when = "mana % < 30% and fight time left > 60s",
             link = { t = "spell", id = 11689 },
           },
           { text = "Channel Wrack", link = { t = "spell", id = 1316697 } },
-          { text = "Cast Life Tap", link = { t = "spell", id = 11689 } },
+          { text = "Life Tap", link = { t = "spell", id = 11689 } },
         },
       },
       consumables = {
@@ -3156,11 +3156,11 @@ return {
         prepull = {
           {
             at = "((Shadow Bolt cast time + Shadow Bolt travel time) × -0.9)",
-            text = "Cast Shadow Bolt",
+            text = "Shadow Bolt",
             link = { t = "spell", id = 11661 },
           },
           { at = "-1s", text = "Send your pet in" },
-          { at = "-0.1s", text = "Cast Corruption", link = { t = "spell", id = 11672 } },
+          { at = "-0.1s", text = "Corruption", link = { t = "spell", id = 11672 } },
         },
         priority = {
           { text = "Use every other cooldown when ready" },
@@ -3168,7 +3168,7 @@ return {
             text = "SIngle/Multi Target Curse Logic",
             steps = {
               {
-                text = "Cast your assigned curse",
+                text = "your assigned curse",
                 when = "not your assigned curse is up and not curse assignment",
               },
               {
@@ -3178,33 +3178,25 @@ return {
             },
           },
           { text = "Move", when = "targets ≥ 3 and unit distance > 5 and not unit is moving" },
-          {
-            text = "Cast Bane of Doom",
-            when = "fight time left > [Doom tick]",
-            link = { t = "spell", id = 603 },
-          },
-          {
-            text = "Cast Searing Pain",
-            when = "[Searing Pain for Brand]",
-            link = { t = "spell", id = 17923 },
-          },
+          { text = "Bane of Doom", when = "fight time left > [Doom tick]", link = { t = "spell", id = 603 } },
+          { text = "Searing Pain", when = "[Searing Pain for Brand]", link = { t = "spell", id = 17923 } },
           {
             text = "Single Target DoT Logic",
             when = "targets = 1",
             steps = {
               {
-                text = "Cast Bane of Agony",
-                when = "not Bane of Doom is ticking and not Bane of Agony is ticking and fight time left > dot base duration (Bane of Agony)",
+                text = "Bane of Agony",
+                when = "Bane of Doom is not ticking and Bane of Agony is not ticking and fight time left > dot base duration (Bane of Agony)",
                 link = { t = "spell", id = 11713 },
               },
               {
-                text = "Cast Corruption",
-                when = "not Corruption is ticking and fight time left > dot base duration (Corruption)",
+                text = "Corruption",
+                when = "Corruption is not ticking and fight time left > dot base duration (Corruption)",
                 link = { t = "spell", id = 11672 },
               },
               {
-                text = "Cast Immolate",
-                when = "not Immolate is ticking and fight time left > dot base duration (Immolate)",
+                text = "Immolate",
+                when = "Immolate is not ticking and fight time left > dot base duration (Immolate)",
                 link = { t = "spell", id = 11668 },
               },
             },
@@ -3214,8 +3206,8 @@ return {
             when = "targets > 1",
             steps = {
               {
-                text = "Cast Bane of Agony",
-                when = "not Bane of Doom is ticking and not Bane of Agony is ticking and targets < 5",
+                text = "Bane of Agony",
+                when = "Bane of Doom is not ticking and Bane of Agony is not ticking and targets < 5",
                 link = { t = "spell", id = 11713 },
               },
               {
@@ -3223,93 +3215,93 @@ return {
                 when = "(Bane of Agony is ticking or Bane of Doom is ticking) and not your Bane is up on all targets and (your assigned curse is up or curse assignment) and targets < 5",
               },
               {
-                text = "Cast Corruption",
-                when = "not Corruption is ticking and fight time left > dot base duration (Corruption) and not [in 5y range of 3T]",
+                text = "Corruption",
+                when = "Corruption is not ticking and fight time left > dot base duration (Corruption) and not [in 5y range of 3T]",
                 link = { t = "spell", id = 11672 },
               },
               {
                 text = "Switch target",
-                when = "Corruption is ticking and not Corruption is ticking on all targets and (your assigned curse is up or curse assignment) and ((Bane of Agony is ticking or Bane of Doom is ticking) or not targets < 5) and fight time left > dot base duration (Corruption) and not [in 5y range of 3T]",
+                when = "Corruption is ticking and Corruption is not ticking on all targets and (your assigned curse is up or curse assignment) and ((Bane of Agony is ticking or Bane of Doom is ticking) or not targets < 5) and fight time left > dot base duration (Corruption) and not [in 5y range of 3T]",
               },
               {
-                text = "Cast Immolate",
-                when = "not Immolate is ticking and fight time left > dot base duration (Immolate) and not [in 5y range of 3T]",
+                text = "Immolate",
+                when = "Immolate is not ticking and fight time left > dot base duration (Immolate) and not [in 5y range of 3T]",
                 link = { t = "spell", id = 11668 },
               },
               {
                 text = "Switch target",
-                when = "Immolate is ticking and not Immolate is ticking on all targets and (your assigned curse is up or curse assignment) and ((Bane of Agony is ticking or Bane of Doom is ticking) or not targets < 5) and Corruption is ticking and fight time left > dot base duration (Immolate) and not [in 5y range of 3T]",
+                when = "Immolate is ticking and Immolate is not ticking on all targets and (your assigned curse is up or curse assignment) and ((Bane of Agony is ticking or Bane of Doom is ticking) or not targets < 5) and Corruption is ticking and fight time left > dot base duration (Immolate) and not [in 5y range of 3T]",
               },
               {
                 text = "Switch target",
-                when = "(your assigned curse is up on all targets or curse assignment) and (your Bane is up on all targets or not targets < 5) and (Corruption is ticking on all targets or not fight time left > dot base duration (Corruption) and not [in 5y range of 3T]) and (Immolate is ticking on all targets or not fight time left > dot base duration (Immolate) and not [in 5y range of 3T])",
+                when = "(your assigned curse is up on all targets or curse assignment) and (your Bane is up on all targets or not targets < 5) and (Corruption is ticking on all targets or (not fight time left > dot base duration (Corruption) and not [in 5y range of 3T])) and (Immolate is ticking on all targets or (not fight time left > dot base duration (Immolate) and not [in 5y range of 3T]))",
               },
             },
           },
           {
             text = "Cooldowns",
-            when = "([Amount of Dooms left] < 1 and not Bane of Doom is ticking or (Bane of Doom is ticking or [in 5y range of 3T]))",
+            when = "([Amount of Dooms left] < 1 and Bane of Doom is not ticking) or (Bane of Doom is ticking or [in 5y range of 3T])",
             steps = {
               {
-                text = "Cast Talisman of Ephemeral Power",
-                when = "(Bane of Doom time left < 15s and Bane of Doom is ticking or not Bane of Doom is ticking)",
+                text = "Talisman of Ephemeral Power",
+                when = "(Bane of Doom time left < 15s and Bane of Doom is ticking) or Bane of Doom is not ticking",
                 link = { t = "item", id = 18820 },
               },
               {
-                text = "Cast Major Spellblasting Potion",
-                when = "(Bane of Doom time left < 30s and Bane of Doom is ticking or not Bane of Doom is ticking)",
+                text = "Major Spellblasting Potion",
+                when = "(Bane of Doom time left < 30s and Bane of Doom is ticking) or Bane of Doom is not ticking",
                 link = { t = "item", id = 250937 },
               },
               {
-                text = "Cast Eureka!",
-                when = "(Bane of Doom time left < 8s and Bane of Doom is ticking or not Bane of Doom is ticking)",
+                text = "Eureka!",
+                when = "(Bane of Doom time left < 8s and Bane of Doom is ticking) or Bane of Doom is not ticking",
                 link = { t = "spell", id = 1259821 },
               },
               {
-                text = "Cast Blood Fury",
-                when = "(Bane of Doom time left < 15s and Bane of Doom is ticking or not Bane of Doom is ticking)",
+                text = "Blood Fury",
+                when = "(Bane of Doom time left < 15s and Bane of Doom is ticking) or Bane of Doom is not ticking",
                 link = { t = "spell", id = 20572 },
               },
               {
-                text = "Cast Berserking",
-                when = "(Bane of Doom time left < 15s and Bane of Doom is ticking or not Bane of Doom is ticking)",
+                text = "Berserking",
+                when = "(Bane of Doom time left < 15s and Bane of Doom is ticking) or Bane of Doom is not ticking",
                 link = { t = "spell", id = 20554 },
               },
               {
-                text = "Cast Shadow Bolt",
+                text = "Shadow Bolt",
                 when = "Bane of Doom time left < 15s and Bane of Doom is ticking and targets = 1",
                 link = { t = "spell", id = 11661 },
               },
               {
-                text = "Cast Life Tap",
-                when = "(Bane of Doom time left < 22s or not Bane of Doom is ticking) and mana < 2600 and fight time left > 60s",
+                text = "Life Tap",
+                when = "(Bane of Doom time left < 22s or Bane of Doom is not ticking) and mana < 2600 and fight time left > 60s",
                 link = { t = "spell", id = 11689 },
               },
             },
           },
           {
-            text = "Cast Shadow Bolt",
+            text = "Shadow Bolt",
             when = "[Improved Shadow Bolt Known] and has Revelation and Revelation is up and (Shadow Vulnerability is down or Shadow Vulnerability time left < (Shadow Bolt cast time + Shadow Bolt travel time)) and not casting Shadow Bolt",
             link = { t = "spell", id = 11661 },
           },
-          { text = "Cast Hellfire", when = "[in 5y range of 3T]", link = { t = "spell", id = 11684 } },
+          { text = "Hellfire", when = "[in 5y range of 3T]", link = { t = "spell", id = 11684 } },
           {
-            text = "Cast Searing Pain",
+            text = "Searing Pain",
             when = "(Shadow Bolt cast time + Shadow Bolt travel time) > fight time left",
             link = { t = "spell", id = 17923 },
           },
           {
-            text = "Cast Death Coil",
+            text = "Death Coil",
             when = "Searing Pain cast time > fight time left",
             link = { t = "spell", id = 17926 },
           },
           {
-            text = "Cast Life Tap",
+            text = "Life Tap",
             when = "mana % < 30% and fight time left > 60s",
             link = { t = "spell", id = 11689 },
           },
-          { text = "Cast Shadow Bolt", link = { t = "spell", id = 11661 } },
-          { text = "Cast Life Tap", link = { t = "spell", id = 11689 } },
+          { text = "Shadow Bolt", link = { t = "spell", id = 11661 } },
+          { text = "Life Tap", link = { t = "spell", id = 11689 } },
         },
       },
       consumables = {
@@ -4873,11 +4865,11 @@ return {
         prepull = {
           {
             at = "((Soul Fire cast time + Soul Fire travel time) × -0.9)",
-            text = "Cast Soul Fire",
+            text = "Soul Fire",
             link = { t = "spell", id = 17924 },
           },
           { at = "-1s", text = "Send your pet in" },
-          { at = "-0.1s", text = "Cast Immolate", link = { t = "spell", id = 11668 } },
+          { at = "-0.1s", text = "Immolate", link = { t = "spell", id = 11668 } },
         },
         priority = {
           { text = "Use every other cooldown when ready" },
@@ -4885,7 +4877,7 @@ return {
             text = "Single/Multi Target Curse Logic",
             steps = {
               {
-                text = "Cast your assigned curse",
+                text = "your assigned curse",
                 when = "not your assigned curse is up and not curse assignment",
               },
               {
@@ -4895,13 +4887,9 @@ return {
             },
           },
           { text = "Move", when = "targets ≥ 3 and unit distance > 5 and not unit is moving" },
+          { text = "Bane of Doom", when = "fight time left > [Doom tick]", link = { t = "spell", id = 603 } },
           {
-            text = "Cast Bane of Doom",
-            when = "fight time left > [Doom tick]",
-            link = { t = "spell", id = 603 },
-          },
-          {
-            text = "Cast Bane of Havoc",
+            text = "Bane of Havoc",
             when = "targets > 1 and not aura is active on any target (Bane of Havoc)",
             link = { t = "spell", id = 1225228 },
           },
@@ -4911,23 +4899,23 @@ return {
             when = "targets = 1",
             steps = {
               {
-                text = "Cast Amplify Curse",
-                when = "not Bane of Doom is ticking and (not Bane of Doom is ready or fight time left < [Doom tick]) and not Bane of Agony is ticking and fight time left > dot base duration (Bane of Agony)",
+                text = "Amplify Curse",
+                when = "Bane of Doom is not ticking and (Bane of Doom is not ready or fight time left < [Doom tick]) and Bane of Agony is not ticking and fight time left > dot base duration (Bane of Agony)",
                 link = { t = "spell", id = 18288 },
               },
               {
-                text = "Cast Bane of Agony",
-                when = "not Bane of Doom is ticking and not Bane of Agony is ticking and fight time left > dot base duration (Bane of Agony)",
+                text = "Bane of Agony",
+                when = "Bane of Doom is not ticking and Bane of Agony is not ticking and fight time left > dot base duration (Bane of Agony)",
                 link = { t = "spell", id = 11713 },
               },
               {
-                text = "Cast Immolate",
-                when = "not Immolate is ticking and fight time left > dot base duration (Immolate)",
+                text = "Immolate",
+                when = "Immolate is not ticking and fight time left > dot base duration (Immolate)",
                 link = { t = "spell", id = 11668 },
               },
               {
-                text = "Cast Corruption",
-                when = "not Corruption is ticking and fight time left > dot base duration (Corruption)",
+                text = "Corruption",
+                when = "Corruption is not ticking and fight time left > dot base duration (Corruption)",
                 link = { t = "spell", id = 11672 },
               },
             },
@@ -4937,13 +4925,13 @@ return {
             when = "targets > 1",
             steps = {
               {
-                text = "Cast Amplify Curse",
-                when = "not Bane of Doom is ticking and (not Bane of Doom is ready or fight time left < [Doom tick]) and not Bane of Agony is ticking and not target has Bane of Havoc is up and targets < 5",
+                text = "Amplify Curse",
+                when = "Bane of Doom is not ticking and (Bane of Doom is not ready or fight time left < [Doom tick]) and Bane of Agony is not ticking and not target has Bane of Havoc is up and targets < 5",
                 link = { t = "spell", id = 18288 },
               },
               {
-                text = "Cast Bane of Agony",
-                when = "not Bane of Doom is ticking and not Bane of Agony is ticking and not target has Bane of Havoc is up and targets < 5",
+                text = "Bane of Agony",
+                when = "Bane of Doom is not ticking and Bane of Agony is not ticking and not target has Bane of Havoc is up and targets < 5",
                 link = { t = "spell", id = 11713 },
               },
               {
@@ -4951,104 +4939,104 @@ return {
                 when = "(Bane of Agony is ticking or Bane of Doom is ticking or target has Bane of Havoc is up) and (your assigned curse is up or curse assignment) and not your Bane is up on all targets and targets < 5",
               },
               {
-                text = "Cast Immolate",
-                when = "not Immolate is ticking and fight time left > dot base duration (Immolate) and not [in 5y range of 3T]",
+                text = "Immolate",
+                when = "Immolate is not ticking and fight time left > dot base duration (Immolate) and not [in 5y range of 3T]",
                 link = { t = "spell", id = 11668 },
               },
               {
                 text = "Switch target",
-                when = "Immolate is ticking and not Immolate is ticking on all targets and (your assigned curse is up or curse assignment) and ((Bane of Agony is ticking or Bane of Doom is ticking) or not targets < 5) and fight time left > dot base duration (Immolate) and not [in 5y range of 3T]",
+                when = "Immolate is ticking and Immolate is not ticking on all targets and (your assigned curse is up or curse assignment) and ((Bane of Agony is ticking or Bane of Doom is ticking) or not targets < 5) and fight time left > dot base duration (Immolate) and not [in 5y range of 3T]",
               },
               {
-                text = "Cast Corruption",
-                when = "not Corruption is ticking and fight time left > dot base duration (Corruption) and not [in 5y range of 3T]",
+                text = "Corruption",
+                when = "Corruption is not ticking and fight time left > dot base duration (Corruption) and not [in 5y range of 3T]",
                 link = { t = "spell", id = 11672 },
               },
               {
                 text = "Switch target",
-                when = "Corruption is ticking and not Corruption is ticking on all targets and (your assigned curse is up or curse assignment) and ((Bane of Agony is ticking or Bane of Doom is ticking) or not targets < 5) and Immolate is ticking and fight time left > dot base duration (Corruption) and not [in 5y range of 3T]",
+                when = "Corruption is ticking and Corruption is not ticking on all targets and (your assigned curse is up or curse assignment) and ((Bane of Agony is ticking or Bane of Doom is ticking) or not targets < 5) and Immolate is ticking and fight time left > dot base duration (Corruption) and not [in 5y range of 3T]",
               },
               {
                 text = "Switch target",
-                when = "(your assigned curse is up on all targets or curse assignment) and (your Bane is up on all targets or not targets < 5) and (Immolate is ticking on all targets or not fight time left > dot base duration (Immolate) and not [in 5y range of 3T]) and (Corruption is ticking on all targets or not fight time left > dot base duration (Corruption) and not [in 5y range of 3T])",
+                when = "(your assigned curse is up on all targets or curse assignment) and (your Bane is up on all targets or not targets < 5) and (Immolate is ticking on all targets or (not fight time left > dot base duration (Immolate) and not [in 5y range of 3T])) and (Corruption is ticking on all targets or (not fight time left > dot base duration (Corruption) and not [in 5y range of 3T]))",
               },
             },
           },
           {
-            text = "Cast Conflagrate",
-            when = "(Immolate is ticking or Shadow is down)",
+            text = "Conflagrate",
+            when = "Immolate is ticking or Shadow is down",
             link = { t = "spell", id = 18932 },
           },
-          { text = "Cast Shadowburn", link = { t = "spell", id = 18871 } },
+          { text = "Shadowburn", link = { t = "spell", id = 18871 } },
           {
             text = "Cooldowns",
-            when = "([Amount of Dooms left] < 1 and not Bane of Doom is ticking or (Bane of Doom is ticking or [in 5y range of 3T]))",
+            when = "([Amount of Dooms left] < 1 and Bane of Doom is not ticking) or (Bane of Doom is ticking or [in 5y range of 3T])",
             steps = {
               {
-                text = "Cast Frozen Heart of the Mountain",
-                when = "(Bane of Doom time left < 15s and Bane of Doom is ticking or not Bane of Doom is ticking)",
+                text = "Frozen Heart of the Mountain",
+                when = "(Bane of Doom time left < 15s and Bane of Doom is ticking) or Bane of Doom is not ticking",
                 link = { t = "item", id = 249469 },
               },
               {
-                text = "Cast Major Spellblasting Potion",
-                when = "(Bane of Doom time left < 30s and Bane of Doom is ticking or not Bane of Doom is ticking)",
+                text = "Major Spellblasting Potion",
+                when = "(Bane of Doom time left < 30s and Bane of Doom is ticking) or Bane of Doom is not ticking",
                 link = { t = "item", id = 250937 },
               },
               {
-                text = "Cast Eureka!",
-                when = "(Bane of Doom time left < 8s and Bane of Doom is ticking or not Bane of Doom is ticking)",
+                text = "Eureka!",
+                when = "(Bane of Doom time left < 8s and Bane of Doom is ticking) or Bane of Doom is not ticking",
                 link = { t = "spell", id = 1259821 },
               },
               {
-                text = "Cast Blood Fury",
-                when = "(Bane of Doom time left < 15s and Bane of Doom is ticking or not Bane of Doom is ticking)",
+                text = "Blood Fury",
+                when = "(Bane of Doom time left < 15s and Bane of Doom is ticking) or Bane of Doom is not ticking",
                 link = { t = "spell", id = 20572 },
               },
               {
-                text = "Cast Berserking",
-                when = "(Bane of Doom time left < 15s and Bane of Doom is ticking or not Bane of Doom is ticking)",
+                text = "Berserking",
+                when = "(Bane of Doom time left < 15s and Bane of Doom is ticking) or Bane of Doom is not ticking",
                 link = { t = "spell", id = 20554 },
               },
               {
-                text = "Cast Immolate",
+                text = "Immolate",
                 when = "Bane of Doom time left < 15s and Bane of Doom is ticking and targets = 1 and Immolate time left < Incinerate cast time",
                 link = { t = "spell", id = 11668 },
               },
               {
-                text = "Cast Incinerate",
+                text = "Incinerate",
                 when = "Bane of Doom time left < 15s and Bane of Doom is ticking and targets = 1",
                 link = { t = "spell", id = 1293813 },
               },
               {
-                text = "Cast Life Tap",
-                when = "(Bane of Doom time left < 22s or not Bane of Doom is ticking) and mana < 2600 and fight time left > 60s",
+                text = "Life Tap",
+                when = "(Bane of Doom time left < 22s or Bane of Doom is not ticking) and mana < 2600 and fight time left > 60s",
                 link = { t = "spell", id = 11689 },
               },
             },
           },
-          { text = "Cast Hellfire", when = "[in 5y range of 3T]", link = { t = "spell", id = 11684 } },
+          { text = "Hellfire", when = "[in 5y range of 3T]", link = { t = "spell", id = 11684 } },
           {
-            text = "Cast Searing Pain",
+            text = "Searing Pain",
             when = "(Incinerate cast time + Incinerate travel time) > fight time left",
             link = { t = "spell", id = 17923 },
           },
           {
-            text = "Cast Death Coil",
+            text = "Death Coil",
             when = "Searing Pain cast time > fight time left",
             link = { t = "spell", id = 17926 },
           },
           {
-            text = "Cast Life Tap",
+            text = "Life Tap",
             when = "mana % < 35% and fight time left > 60s",
             link = { t = "spell", id = 11689 },
           },
           {
-            text = "Cast Immolate",
+            text = "Immolate",
             when = "Immolate time left < Incinerate cast time",
             link = { t = "spell", id = 11668 },
           },
-          { text = "Cast Incinerate", link = { t = "spell", id = 1293813 } },
-          { text = "Cast Life Tap", link = { t = "spell", id = 11689 } },
+          { text = "Incinerate", link = { t = "spell", id = 1293813 } },
+          { text = "Life Tap", link = { t = "spell", id = 11689 } },
         },
       },
       consumables = {
@@ -6605,16 +6593,12 @@ return {
         prepull = {},
         priority = {
           { text = "Use every other cooldown when ready" },
-          { text = "Cast your assigned curse", when = "not your assigned curse is up" },
+          { text = "your assigned curse", when = "not your assigned curse is up" },
+          { text = "Bane of Doom", when = "fight time left ≥ [Doom tick]", link = { t = "spell", id = 603 } },
+          { text = "Shadow Bolt", when = "Shadow Trance is up", link = { t = "spell", id = 11661 } },
           {
-            text = "Cast Bane of Doom",
-            when = "fight time left ≥ [Doom tick]",
-            link = { t = "spell", id = 603 },
-          },
-          { text = "Cast Shadow Bolt", when = "Shadow Trance is up", link = { t = "spell", id = 11661 } },
-          {
-            text = "Cast Amplify Curse",
-            when = "[Agony time] and not Amplify Curse is up",
+            text = "Amplify Curse",
+            when = "[Agony time] and Amplify Curse is not up",
             link = { t = "spell", id = 18288 },
           },
           { text = "Strict multidot (bane of agony)", when = "[Agony time]" },
@@ -6628,12 +6612,12 @@ return {
           },
           { text = "Strict multidot (immolate)", when = "spell expected dpet (Immolate) > [DPET Non DoT]" },
           {
-            text = "Cast Life Tap",
+            text = "Life Tap",
             when = "mana % < 30% and fight time left > 60s",
             link = { t = "spell", id = 11689 },
           },
-          { text = "Cast Shadow Bolt", link = { t = "spell", id = 11661 } },
-          { text = "Cast Life Tap", link = { t = "spell", id = 11689 } },
+          { text = "Shadow Bolt", link = { t = "spell", id = 11661 } },
+          { text = "Life Tap", link = { t = "spell", id = 11689 } },
         },
       },
       consumables = {

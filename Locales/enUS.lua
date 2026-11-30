@@ -22,5 +22,7 @@ L["DUNGEON_NONE"] = "%s: no upgrades for %s."
 L["NOT_IN_DUNGEON"] = "You are not in a dungeon from the guide."
 L["GEAR_SUMMARY"] = "%s: %d of %d slots BiS, %d listed, %d off-list, %d empty."
 L["RANK_N"] = "#%d"
+L["ROTATION_NOTE"] =
+    "Top to bottom: use the first action whose condition is true. Grey text is the condition; hover a step for the long ones."
 L["EP_USAGE"] = "Usage: /fg ep <shift-click an item>"
 L["EP_NOT_CACHED"] = "The client has not loaded that item yet. Try again in a moment."

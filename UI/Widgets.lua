@@ -159,6 +159,12 @@ local function RowOnEnter(self)
     elseif info.tip then
         GameTooltip:SetText(info.tipTitle or info.text or "", 1, 1, 1)
         GameTooltip:AddLine(info.tip, nil, nil, nil, true)
+    else
+        GameTooltip:SetText(info.text or "", 1, 1, 1)
+    end
+    if info.extra then -- extra lines under the item/spell tooltip
+        GameTooltip:AddLine(" ")
+        GameTooltip:AddLine(info.extra, 1, 0.82, 0, true)
     end
     GameTooltip:Show()
 end

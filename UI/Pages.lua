@@ -193,15 +193,26 @@ end
 -- Rotation
 -- ---------------------------------------------------------------------------
 
+local SHORT_CONDITION = 50
+
 local function StepRow(canvas, step, indent, prefix)
     local info = LinkInfo(step.link) or { icon = false }
     info.indent = indent
     info.text = (prefix or "") .. step.text
-    info.right = step.at and Util.Color(step.at, Util.YELLOW) or nil
-    canvas:Row(info)
-    if step.when then
-        canvas:Note(L["when"] .. " " .. step.when, indent + 22)
+    -- Short conditions sit on the row; long ones are in the row's tooltip.
+    local when = step.when
+    if step.at then
+        info.right = Util.Color(step.at, Util.YELLOW)
+    elseif when and #when <= SHORT_CONDITION then
+        info.right = Util.Color(when, Util.GREY)
+        when = nil
+    elseif when then
+        info.right = Util.Color(L["condition: hover"], Util.GREY)
     end
+    if when then
+        info.extra = L["When:"] .. " " .. when
+    end
+    canvas:Row(info)
     if step.steps then
         for _, sub in ipairs(step.steps) do
             StepRow(canvas, sub, indent + 18, "- ")
@@ -223,7 +234,7 @@ local function RenderRotation(canvas, spec)
     end
     if #rot.priority > 0 then
         canvas:Heading(L["Priority"])
-        canvas:Note(L["Top to bottom: use the first action whose condition is true."])
+        canvas:Note(L["ROTATION_NOTE"])
         for i, step in ipairs(rot.priority) do
             StepRow(canvas, step, 4, format("%d. ", i))
         end
