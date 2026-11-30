@@ -11,6 +11,7 @@ return {
     {
       key = "shadow",
       name = "Shadow",
+      short = "Shadow",
       role = "dps",
       summary = "Damage over time with Mind Blast, Mind Flay and Shadowform. Spell damage first, then spell hit up to the cap, then crit and Spell Penetration.",
       split = { 14, 3, 34 },
@@ -1673,6 +1674,7 @@ return {
     {
       key = "holy",
       name = "Holy",
+      short = "Holy",
       role = "healer",
       summary = "Raid and group healer: Greater Heal, Prayer of Healing, Prayer of Mending. Healing power first, then mana per 5 seconds, haste and Spirit (Spiritual Guidance).",
       split = { 16, 35, 0 },
@@ -3210,6 +3212,7 @@ return {
     {
       key = "disc",
       name = "Discipline",
+      short = "Disc",
       role = "healer",
       summary = "Tank healer: Power Word: Shield, Penance, Divine Aegis and Power Infusion. Healing power and crit lead, with mana per 5 seconds close behind.",
       split = { 32, 19, 0 },

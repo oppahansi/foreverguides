@@ -68,6 +68,14 @@ local function BuildControls(parent)
 
     y = y - 8
     Header(L["Window"])
+    local minimap = UI.CreateCheckbox(parent, L["Show the minimap button"], nil, function()
+        return not ns.db.minimap.hide
+    end, function(value)
+        ns.MinimapButton:SetShown(value)
+    end)
+    minimap:SetPoint("TOPLEFT", 20, y)
+    controls[#controls + 1] = minimap
+    y = y - 30
     local picks = UI.CreateStepper(
         parent,
         L["Guide picks shown per slot"],
@@ -80,9 +88,10 @@ local function BuildControls(parent)
     picks:SetPoint("TOPLEFT", 22, y)
     controls[#controls + 1] = picks
     y = y - 30
-    local scale = UI.CreateStepper(parent, L["Window scale"], 0.6, 1.5, 0.05, Getter("window", "scale"), function(v)
+    local scale = UI.CreateStepper(parent, L["Window scale"], 0.5, 2, 0.05, Getter("window", "scale"), function(v)
         ns.db.window.scale = v
         ns.MainFrame:SetScale(v)
+        ns.DungeonPopup:SetScale(v)
     end, "%.2f")
     scale:SetPoint("TOPLEFT", 22, y)
     controls[#controls + 1] = scale
@@ -91,6 +100,8 @@ local function BuildControls(parent)
     local reset = UI.CreateButton(parent, L["Reset settings"], 140, function()
         ns:ResetSettings()
         ns.MainFrame:SetScale(ns.db.window.scale)
+        ns.DungeonPopup:SetScale(ns.db.window.scale)
+        ns.MinimapButton:SetShown(not ns.db.minimap.hide)
         for _, control in ipairs(controls) do
             control:Refresh()
         end
@@ -106,7 +117,7 @@ local function BuildControls(parent)
     return Refresh
 end
 
-UI:RegisterPage({ key = "options", title = L["Options"], order = 100, Build = BuildControls })
+UI:RegisterPage({ key = "options", title = L["Options"], order = 100, height = 620, Build = BuildControls })
 
 local category
 

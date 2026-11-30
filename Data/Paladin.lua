@@ -11,6 +11,7 @@ return {
     {
       key = "ret",
       name = "Retribution",
+      short = "Ret",
       role = "dps",
       summary = "Two-hander, Judgement, Holy Strike and seals. In Forever the class scales on spell damage and Intellect (Champion of the Light) as well as Strength, so you stack both.",
       split = { 12, 8, 31 },
@@ -1790,6 +1791,7 @@ return {
     {
       key = "prot",
       name = "Protection",
+      short = "Prot",
       role = "tank",
       summary = "Shield tank who holds threat with spells: Holy Shield, Consecration, Judgement and Holy Strike. Stamina, armor, defense and spell damage lead; Conquestcapped says to reach 440 defense first.",
       split = { 0, 35, 16 },
@@ -3580,6 +3582,7 @@ return {
     {
       key = "holy",
       name = "Holy",
+      short = "Holy",
       role = "healer",
       summary = "Healer: Flash of Light, Holy Light and Holy Shock. Healing power first, then Intellect and crit, then mana per 5 seconds. Armor type does not matter.",
       split = { 31, 7, 13 },

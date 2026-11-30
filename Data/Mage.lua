@@ -11,6 +11,7 @@ return {
     {
       key = "arcane",
       name = "Arcane",
+      short = "Arcane",
       role = "dps",
       summary = "Arcane Blast, Arcane Power and Presence of Mind burst with a mana-conserve phase. Spell power, Intellect, hit and mana regeneration lead.",
       split = { 35, 13, 3 },
@@ -1794,6 +1795,7 @@ return {
     {
       key = "fire",
       name = "Fire",
+      short = "Fire",
       role = "dps",
       summary = "Fireball, Fire Blast and Pyroblast with Ignite and Combustion. Spell power and crit lead; fire damage gear and hit count too.",
       split = { 16, 32, 3 },
@@ -3674,6 +3676,7 @@ return {
     {
       key = "frost",
       name = "Frost",
+      short = "Frost",
       role = "dps",
       summary = "Frostbolt and Ice Lance with Fingers of Frost and Shatter. Spell power, hit and mana regeneration lead; frost damage gear helps.",
       split = { 12, 5, 34 },

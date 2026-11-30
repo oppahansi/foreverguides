@@ -34,6 +34,35 @@ INSTANCE_IDS = {
     "The Shaper's Terrace": 3001,
 }
 
+# Short spec names for compact tooltip lines ("BiS Combat SS, Mutilate  ·  #2 Hemo").
+SHORT_NAMES = {
+    ("druid", "cat"): "Feral Cat",
+    ("druid", "bear"): "Feral Bear",
+    ("druid", "resto"): "Resto",
+    ("hunter", "bm"): "BM",
+    ("hunter", "mm"): "MM",
+    ("hunter", "sv"): "Survival",
+    ("hunter", "svmelee"): "Melee Survival",
+    ("hunter", "t05"): "T0.5 BM/MM",
+    ("paladin", "ret"): "Ret",
+    ("paladin", "prot"): "Prot",
+    ("priest", "disc"): "Disc",
+    ("rogue", "combat_ss"): "Combat SS",
+    ("rogue", "combat_bs"): "Combat Daggers",
+    ("rogue", "assassination"): "Mutilate",
+    ("rogue", "subtlety"): "Hemo",
+    ("shaman", "elemental"): "Ele",
+    ("shaman", "enhancement"): "Enh",
+    ("shaman", "restoration"): "Resto",
+    ("warlock", "aff"): "Affliction",
+    ("warlock", "demo"): "Demo",
+    ("warlock", "destro"): "Destro",
+    ("warlock", "smruin"): "SM/Ruin",
+    ("warrior", "fury"): "Fury DW",
+    ("warrior", "fury2h"): "Fury 2H",
+    ("warrior", "prot"): "Prot",
+}
+
 IDENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 LUA_KEYWORDS = {
     "and", "break", "do", "else", "elseif", "end", "false", "for", "function", "goto", "if",
@@ -149,13 +178,18 @@ def shape_talents(t):
     }
 
 
-def shape_spec(s):
+def short_name(class_key, spec):
+    return SHORT_NAMES.get((class_key, spec["key"]), spec["name"])
+
+
+def shape_spec(s, class_key):
     talents = s.get("talents") or []
     detect = next((t for t in talents if t.get("use") == "raid"), talents[0] if talents else None)
     rot = s.get("rotation") or {}
     return {
         "key": s["key"],
         "name": s["name"],
+        "short": short_name(class_key, s),
         "role": s.get("role"),
         "summary": s.get("summary"),
         "split": split_points(detect.get("split")) if detect else None,
@@ -209,7 +243,7 @@ def shape_class(d):
         "color": d.get("color"),
         "updated": d.get("updated"),
         "intro": d.get("intro"),
-        "specs": [shape_spec(s) for s in d["specs"]],
+        "specs": [shape_spec(s, d["class"]) for s in d["specs"]],
         "dungeons": [
             {
                 "zone": z["zone"],
@@ -276,7 +310,7 @@ def item_index(class_data):
     for token, data in class_data:
         classes[token] = {"name": data["name"], "color": "ff" + (data.get("color") or "#ffffff").lstrip("#").lower()}
         for spec in data["specs"]:
-            specs.append([token, spec["key"], spec["name"]])
+            specs.append([token, spec["key"], spec["name"], short_name(data["class"], spec)])
             idx = len(specs)
             for item_id, (rank, bis) in spec_ranks(spec).items():
                 items.setdefault(item_id, []).append(f"{idx}:{'b' if bis else ''}{rank}")

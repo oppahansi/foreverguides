@@ -10,6 +10,8 @@ A World of Warcraft addon for **WoW Forever** that brings the
 - **Guide window:** gear, talents (with Wowhead talent calculator links), leveling talent orders, rotation priority,
   enchants, consumables, dungeon drops and Legacy perk builds.
 
+A minimap button (left-click: guide, right-click: options) can be hidden in the options.
+
 Your spec is detected from your talent points. Pick another one in the window or with `/fg spec <key>`.
 
 ## Commands
@@ -47,6 +49,7 @@ WoW Forever runs on client 1.60.x (`## Interface: 16001`). The addon uses the mo
 | `Core/` | Namespace, events, saved variables, data indexes, spec detection, gear evaluation, slash commands |
 | `Modules/` | Tooltip lines and the dungeon helper |
 | `UI/` | Widgets, main window, pages, options, dungeon popup |
+| `Libs/` | Embedded LibStub, CallbackHandler, LibDataBroker and LibDBIcon (minimap button) |
 | `Locales/` | Strings (English; keys are the English text) |
 | `Data/` | **Generated** guide data, one file per class. Do not edit by hand. |
 | `tools/export_data.py` | Turns the guide site's `site/data/*.json` into `Data/*.lua` |

@@ -11,6 +11,7 @@ return {
     {
       key = "combat_ss",
       name = "Combat (Sinister Strike)",
+      short = "Combat SS",
       role = "dps",
       summary = "The simplest and strongest leveling-to-raid spec: Sinister Strike, Blade Flurry and Adrenaline Rush with two one-handers. Hit, expertise and weapon damage lead; a slow main hand is worth a lot.",
       split = { 16, 35, 0 },
@@ -1988,6 +1989,7 @@ return {
     {
       key = "combat_bs",
       name = "Combat (Backstab, daggers)",
+      short = "Combat Daggers",
       role = "dps",
       summary = "Combat with Backstab and a dagger main hand. Dagger weapon damage is worth more here than in Sinister Strike Combat.",
       split = { 13, 33, 5 },
@@ -3921,6 +3923,7 @@ return {
     {
       key = "assassination",
       name = "Assassination (Mutilate)",
+      short = "Mutilate",
       role = "dps",
       summary = "Mutilate needs two daggers. Poisons, crit and hit are the stats; the sim values hit and expertise highest.",
       split = { 31, 19, 1 },
@@ -5897,6 +5900,7 @@ return {
     {
       key = "subtlety",
       name = "Subtlety (Hemorrhage)",
+      short = "Hemo",
       role = "dps",
       summary = "Hemorrhage, Ghostly Strike and Preparation with two daggers. Strong opener and burst; gearing is much like Assassination.",
       split = { 12, 8, 31 },

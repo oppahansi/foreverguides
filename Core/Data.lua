@@ -176,7 +176,7 @@ function Data:GetOtherClassRanks(itemId)
                     byClass[token] = entry
                     result[#result + 1] = entry
                 end
-                entry.specs[#entry.specs + 1] = { name = spec[3], rank = tonumber(rank), bis = flag == "b" }
+                entry.specs[#entry.specs + 1] = { name = spec[4] or spec[3], rank = tonumber(rank), bis = flag == "b" }
             end
         end
         if #result == 0 then

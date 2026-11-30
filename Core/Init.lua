@@ -35,6 +35,9 @@ local DEFAULTS = {
         gear = {
             picks = 3, -- alternatives shown per slot in the gear page
         },
+        minimap = {
+            hide = false, -- LibDBIcon reads and writes this table (hide, minimapPos)
+        },
         window = {
             scale = 1,
             tab = "gear",

@@ -11,6 +11,7 @@ return {
     {
       key = "elemental",
       name = "Elemental",
+      short = "Ele",
       role = "dps",
       summary = "Lightning Bolt, Chain Lightning and shocks. Spell damage, spell penetration, haste and hit (up to 17%) lead; Water Shield and Mana Tide keep you casting.",
       split = { 32, 11, 8 },
@@ -1678,6 +1679,7 @@ return {
     {
       key = "enhancement",
       name = "Enhancement",
+      short = "Enh",
       role = "dps",
       summary = "Stormstrike and Windfury with a slow two-hander, plus shocks and instant Lightning Bolts from Maelstrom Weapon. Weapon damage, Strength, hit, expertise and haste lead.",
       split = { 17, 32, 2 },
@@ -3370,6 +3372,7 @@ return {
     {
       key = "restoration",
       name = "Restoration",
+      short = "Resto",
       role = "healer",
       summary = "Chain Heal, Healing Wave and Riptide with Water Shield and totems. Healing power leads, then Intellect, mana per 5 seconds and Spirit.",
       split = { 0, 5, 46 },

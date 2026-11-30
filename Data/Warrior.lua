@@ -11,6 +11,7 @@ return {
     {
       key = "fury",
       name = "Fury (dual wield)",
+      short = "Fury DW",
       role = "dps",
       summary = "The main raid spec: two one-handers, Bloodthirst and Whirlwind. Strength, crit, hit and expertise are the stats to chase.",
       split = { 17, 34, 0 },
@@ -1970,6 +1971,7 @@ return {
     {
       key = "fury2h",
       name = "Fury (two-hander)",
+      short = "Fury 2H",
       role = "dps",
       summary = "Bloodthirst with a big two-hander. Simpler gearing than dual wield, with a lower hit requirement.",
       split = { 20, 31, 0 },
@@ -3767,6 +3769,7 @@ return {
     {
       key = "arms",
       name = "Arms",
+      short = "Arms",
       role = "dps",
       summary = "Mortal Strike and Slam with a slow two-hander. Hit is worth a lot until the cap.",
       split = { 32, 17, 2 },
@@ -5580,6 +5583,7 @@ return {
     {
       key = "prot",
       name = "Protection",
+      short = "Prot",
       role = "tank",
       summary = "Shield tank. Stamina, armor, block value and expertise (for threat) lead; defense is useful but the sim does not chase the 440 crit-immunity cap with pre-raid gear.",
       split = { 5, 15, 31 },

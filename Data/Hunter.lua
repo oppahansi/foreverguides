@@ -11,6 +11,7 @@ return {
     {
       key = "bm",
       name = "Beast Mastery",
+      short = "BM",
       role = "dps",
       summary = "Stand still and shoot with a pet out. Agility, hit, crit and ranged weapon dps lead; the melee weapon is only a stat stick.",
       split = { 31, 20, 0 },
@@ -1807,6 +1808,7 @@ return {
     {
       key = "mm",
       name = "Marksmanship",
+      short = "MM",
       role = "dps",
       summary = "No pet, +20% damage from Lone Wolf. Hit must come from gear (8%); agility, crit and ranged weapon dps do the rest.",
       split = { 5, 41, 5 },
@@ -3612,6 +3614,7 @@ return {
     {
       key = "sv",
       name = "Survival (ranged weave)",
+      short = "Survival",
       role = "dps",
       summary = "Shoot and weave a two-hander between Auto Shots, with no pet (Lone Wolf). Agility, hit, crit, haste and main hand dps matter.",
       split = { 0, 20, 31 },
@@ -5479,6 +5482,7 @@ return {
     {
       key = "svmelee",
       name = "Survival (melee)",
+      short = "Melee Survival",
       role = "dps",
       summary = "Stand in melee with two one-handers and a raptor. Hit is worth the most; main hand dps and agility follow.",
       split = { 16, 10, 25 },
@@ -7360,6 +7364,7 @@ return {
     {
       key = "t05",
       name = "Tier 0.5 four-piece (BM / MM)",
+      short = "T0.5 BM/MM",
       role = "dps",
       summary = "An extra build, not the BiS: it wears four Beastmaster Armor pieces for the 4-piece bonus and still reaches 8% hit from gear, with the highest stats that allows. Played like Beast Mastery or Marksmanship.",
       split = { 31, 20, 0 },

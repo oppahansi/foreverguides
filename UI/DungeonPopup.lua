@@ -13,6 +13,7 @@ local frame, canvas
 local function Build()
     frame = UI.CreateWindow("ForeverGuidesDungeonPopup", ns.title, 360, 300, "popup")
     frame:SetFrameStrata("MEDIUM")
+    frame:SetScale(ns.db.window.scale or 1)
     local inset = CreateFrame("Frame", nil, frame)
     inset:SetPoint("TOPLEFT", 8, -28)
     inset:SetPoint("BOTTOMRIGHT", -6, 36)
@@ -51,6 +52,12 @@ function DungeonPopup:Show(dungeon, spec, bosses)
     end
     canvas:Finish()
     canvas:ScrollToTop()
+end
+
+function DungeonPopup:SetScale(scale)
+    if frame then
+        frame:SetScale(scale)
+    end
 end
 
 function DungeonPopup:Hide()

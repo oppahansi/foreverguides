@@ -11,6 +11,7 @@ return {
     {
       key = "aff",
       name = "Affliction (Wrack)",
+      short = "Affliction",
       role = "dps",
       summary = "The raid Affliction build: no demon, Demonic Sacrifice, DoTs and the Wrack channel. Spell power and shadow damage first, then crit and hit up to the cap.",
       split = { 35, 11, 5 },
@@ -1810,6 +1811,7 @@ return {
     {
       key = "demo",
       name = "Demonology (Shadow Brand)",
+      short = "Demo",
       role = "dps",
       summary = "Keep a Sayaad out with Demonic Brand, Master Demonologist and Demonic Pact. Shadow Bolt filler with Searing Pain to refresh the Brand. Shadow damage and hit matter most.",
       split = { 2, 31, 18 },
@@ -3676,6 +3678,7 @@ return {
     {
       key = "destro",
       name = "Destruction (Fire)",
+      short = "Destro",
       role = "dps",
       summary = "Immolate, Conflagrate, Shadowburn and Incinerate. Fire damage and spell power first, then crit; the build also takes 5 points in Suppression.",
       split = { 18, 0, 33 },
@@ -5515,6 +5518,7 @@ return {
     {
       key = "smruin",
       name = "SM/Ruin (Shadow Bolt)",
+      short = "SM/Ruin",
       role = "dps",
       summary = "Shadow Mastery plus Ruin with a demon out and Shadow Bolt as the filler. The simple, mobile choice for dungeons and hard-casting.",
       split = { 31, 0, 20 },

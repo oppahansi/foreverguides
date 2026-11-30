@@ -31,9 +31,15 @@ local function RenderPage(page, resetScroll)
     local spec = SelectedSpec()
     if page.Build then
         if not page.panel then
-            page.panel = CreateFrame("Frame", nil, body)
-            page.panel:SetAllPoints()
-            page.refresh = page.Build(page.panel)
+            -- Custom pages scroll too, so they fit at any window scale.
+            local scroll = CreateFrame("ScrollFrame", nil, body, "UIPanelScrollFrameTemplate")
+            scroll:SetPoint("TOPLEFT", 4, -4)
+            scroll:SetPoint("BOTTOMRIGHT", -28, 4)
+            local child = CreateFrame("Frame", nil, scroll)
+            child:SetSize(body:GetWidth() - 36, page.height or 600)
+            scroll:SetScrollChild(child)
+            page.panel = scroll
+            page.refresh = page.Build(child)
         end
         if page.refresh then
             page.refresh()

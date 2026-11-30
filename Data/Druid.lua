@@ -11,6 +11,7 @@ return {
     {
       key = "balance",
       name = "Balance",
+      short = "Balance",
       role = "dps",
       summary = "Moonkin with Wrath, Starfire and Eclipse. Spell power, hit (up to 17%), haste and crit lead.",
       split = { 33, 0, 18 },
@@ -1583,6 +1584,7 @@ return {
     {
       key = "cat",
       name = "Feral (Cat)",
+      short = "Feral Cat",
       role = "dps",
       summary = "Cat Form melee: Shred, Rake, Rip and Ferocious Bite. Strength, agility, hit, crit and expertise lead; use a big two-hander for its DPS.",
       split = { 8, 33, 10 },
@@ -3272,6 +3274,7 @@ return {
     {
       key = "bear",
       name = "Feral (Bear)",
+      short = "Feral Bear",
       role = "tank",
       summary = "Bear Form tank: stamina, expertise, hit, defense, armor and dodge. Druids cannot block or parry.",
       split = { 9, 32, 10 },
@@ -5056,6 +5059,7 @@ return {
     {
       key = "resto",
       name = "Restoration",
+      short = "Resto",
       role = "healer",
       summary = "HoT healer: Rejuvenation, Regrowth, Wild Growth and Healing Touch. Healing power leads, then mana regeneration, crit and Intellect.",
       split = { 0, 0, 51 },
