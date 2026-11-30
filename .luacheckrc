@@ -26,7 +26,7 @@ read_globals = {
     "C_AddOns", "LibStub", "C_TooltipInfo", "C_ClassColor", "RAID_CLASS_COLORS", "WorldFrame", "ITEM_SPELL_TRIGGER_ONEQUIP", "LOCALIZED_CLASS_NAMES_MALE", "C_ClassTalents", "C_Traits", "C_EventUtils", "C_Item", "C_Spell", "C_Timer", "Enum", "Settings", "TooltipDataProcessor",
     "CreateFrame", "GetAddOnMetadata", "GetInstanceInfo", "GetInventoryItemID", "GetInventoryItemLink",
     "GetInventoryItemTexture", "GetItemInfo", "GetItemInfoInstant", "GetItemStats", "GetNumTalentTabs",
-    "GetSpellLink", "GetTalentTabInfo", "IsModifiedClick", "UnitClass",
+    "GetSpellLink", "GetSpellTexture", "GetItemIcon", "GetTalentTabInfo", "IsModifiedClick", "UnitClass",
     -- FrameXML
     "DEFAULT_CHAT_FRAME", "GameTooltip", "GameTooltip_Hide", "ItemRefTooltip", "ShoppingTooltip1",
     "ShoppingTooltip2", "UIParent", "ITEM_QUALITY_COLORS", "HandleModifiedItemClick", "ChatEdit_InsertLink",

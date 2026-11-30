@@ -162,20 +162,51 @@ def shape_pick(p):
 
 
 def shape_talents(t):
-    trees = []
-    for tree in t.get("trees") or []:
-        talents = [
-            {"name": x["name"], "rank": x["rank"], "max": x["max"], "spell": x.get("spellId")}
-            for x in tree.get("talents") or [] if x.get("rank")
-        ]
-        trees.append({"tree": tree["tree"], "points": tree.get("points", 0), "talents": talents})
+    # Ranks come from `string` (Wowhead order = the class layout's order), so trees are not repeated per build.
     return {
         "name": t["name"],
         "use": t.get("use"),
         "string": t.get("string"),
         "split": t.get("split"),
-        "trees": trees,
     }
+
+
+def talent_layout(d):
+    """The class's three talent trees: every talent's position, max rank, spell and icon.
+
+    All builds of a class share one layout and their `string` lists ranks in this order; both are
+    checked here so a data change that breaks that fails the export instead of drawing wrong trees.
+    """
+    layout = None
+    for spec in d["specs"]:
+        for t in spec.get("talents") or []:
+            trees = t.get("trees") or []
+            names = [[x["name"] for x in tree["talents"]] for tree in trees]
+            if layout is None:
+                layout = trees
+            elif names != [[x["name"] for x in tree["talents"]] for tree in layout]:
+                raise SystemExit(f"{d['class']}: talent layout differs in {t['name']}")
+            digits = "-".join("".join(str(x["rank"]) for x in tree["talents"]).rstrip("0") for tree in trees)
+            if digits.rstrip("-") != (t.get("string") or "").rstrip("-"):
+                raise SystemExit(f"{d['class']}: talent string of {t['name']} does not match its ranks")
+    if not layout:
+        return []
+    out = []
+    for tree in layout:
+        talents = []
+        for x in tree["talents"]:
+            req = x.get("req")
+            talents.append({
+                "name": x["name"],
+                "max": x["max"],
+                "row": x["row"],
+                "col": x["col"],
+                "spell": x.get("spellId"),
+                "icon": x.get("icon"),
+                "req": [req["rowIdx"], req["colIdx"]] if req else None,
+            })
+        out.append({"tree": tree["tree"], "talents": talents})
+    return out
 
 
 def short_name(class_key, spec):
@@ -244,6 +275,7 @@ def shape_class(d):
         "updated": d.get("updated"),
         "intro": d.get("intro"),
         "specs": [shape_spec(s, d["class"]) for s in d["specs"]],
+        "talentTrees": talent_layout(d),
         "dungeons": [
             {
                 "zone": z["zone"],

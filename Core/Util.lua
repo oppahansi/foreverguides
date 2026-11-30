@@ -67,6 +67,21 @@ function Util.ClassColored(text)
     return Util.Color(text, class and Util.HexToARGB(class.color) or Util.WHITE)
 end
 
+-- "30303213002-0505300451221-" -> { {3,0,3,...}, {0,5,0,...}, {} }: ranks per tree in layout order.
+function Util.ParseTalentString(str)
+    local trees = { {}, {}, {} }
+    local tree = 1
+    for char in (str or ""):gmatch(".") do
+        if char == "-" then
+            tree = tree + 1
+        elseif trees[tree] then
+            local ranks = trees[tree]
+            ranks[#ranks + 1] = tonumber(char) or 0
+        end
+    end
+    return trees
+end
+
 -- Debounce: the call runs once, `delay` seconds after the last request.
 function Util.Debounce(delay, fn)
     local pending

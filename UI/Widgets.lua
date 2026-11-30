@@ -11,6 +11,21 @@ local ROW_HEIGHT = 18
 local ICON_SIZE = 16
 
 local GetSpellLink = (C_Spell and C_Spell.GetSpellLink) or GetSpellLink
+local GetSpellTexture = (C_Spell and C_Spell.GetSpellTexture) or GetSpellTexture
+local GetItemIcon = (C_Item and C_Item.GetItemIconByID) or GetItemIcon
+
+-- Icon for a row: its own icon, else the icon of its spell or item.
+local function RowIcon(info)
+    if info.icon ~= nil then
+        return info.icon
+    end
+    if info.spell and GetSpellTexture then
+        return GetSpellTexture(info.spell)
+    end
+    if info.item and GetItemIcon then
+        return GetItemIcon(info.item)
+    end
+end
 
 -- ---------------------------------------------------------------------------
 -- Frames
@@ -220,6 +235,13 @@ local creators = {
     end,
 }
 
+UI.Canvas = Canvas
+
+-- Lets other files add pooled widget kinds and Canvas methods that use them.
+function UI.RegisterWidget(kind, create)
+    creators[kind] = create
+end
+
 function UI.CreateCanvas(parent)
     local scroll = CreateFrame("ScrollFrame", nil, parent, "UIPanelScrollFrameTemplate")
     scroll:SetPoint("TOPLEFT", 6, -6)
@@ -319,8 +341,9 @@ function Canvas:Row(info)
     row.info = info
     row:SetPoint("TOPLEFT", self.content, "TOPLEFT", indent, -self.y)
     row:SetWidth(self:Width() - indent - 4)
-    if info.icon ~= false then
-        row.icon:SetTexture(Util.IconPath(info.icon))
+    local icon = RowIcon(info)
+    if icon ~= false then
+        row.icon:SetTexture(Util.IconPath(icon))
         row.icon:SetWidth(ICON_SIZE)
         row.icon:Show()
     else

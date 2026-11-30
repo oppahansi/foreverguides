@@ -18,5 +18,8 @@ First version.
 - Minimap button (LibDBIcon) with the Equipment Manager icon: left-click opens the guide, right-click the options.
   Can be hidden in the options.
 - Window scale (0.5 to 2) applies to the dungeon upgrade window too; the options page scrolls.
+- Talents page draws real talent trees (icons at their row and column, rank badges, greyed untaken talents,
+  prerequisite lines) for every guide build and leveling build.
+- Rotation, enchant and consumable rows show the spell or item icon.
 - Spec detection from your talent points (trait API), with a manual choice per character.
 - Guide data from the WoW Forever guides of 2026-11-30.

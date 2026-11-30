@@ -29,6 +29,7 @@ Modules\Dungeon.lua
 Modules\MinimapButton.lua
 
 UI\Widgets.lua
+UI\TalentTree.lua
 UI\MainFrame.lua
 UI\Pages.lua
 UI\Options.lua

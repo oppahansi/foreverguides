@@ -107,25 +107,14 @@ local function TalentURL(talentString)
 end
 
 local function RenderTalents(canvas, spec)
+    local layout = ns.Data.class.talentTrees
     canvas:Heading(Util.ClassColored(spec.name) .. " - " .. L["Talents"])
+    canvas:Note(L["Hover a talent for its tooltip. Copy the link to open the build in the Wowhead talent calculator."])
     for _, build in ipairs(spec.talents) do
         canvas:Heading(format("%s  %s", build.name, Util.Color(build.split or "", Util.GREY)))
         if build.string then
             canvas:CopyBox(TalentURL(build.string))
-        end
-        for _, tree in ipairs(build.trees) do
-            if tree.points > 0 then
-                canvas:Subheading(format("%s (%d)", tree.tree, tree.points), 4)
-                for _, talent in ipairs(tree.talents) do
-                    canvas:Row({
-                        indent = 18,
-                        icon = false,
-                        text = talent.name,
-                        right = format("%d/%d", talent.rank, talent.max),
-                        spell = talent.spell,
-                    })
-                end
-            end
+            canvas:TalentTrees(layout, build.string)
         end
     end
 
@@ -134,9 +123,10 @@ local function RenderTalents(canvas, spec)
         canvas:Heading(L["Leveling talent orders"])
         canvas:Note(L["The first talent point comes at level 10 (level 5 with the Talented Legacy perk at 5/5)."])
         for _, build in ipairs(leveling) do
-            canvas:Subheading(build.name)
+            canvas:Heading(build.name)
             if build.string then
                 canvas:CopyBox(TalentURL(build.string))
+                canvas:TalentTrees(layout, build.string)
             end
             local parts = {}
             for i, talent in ipairs(build.order) do
