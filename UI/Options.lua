@@ -3,6 +3,7 @@ local _, ns = ...
 
 local L = ns.L
 local UI = ns.UI
+local Skin = ns.Skin
 
 local Options = ns:NewModule("Options")
 
@@ -25,8 +26,12 @@ local function BuildControls(parent)
     local y = -16
 
     local function Header(text)
-        local fs = parent:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
-        fs:SetPoint("TOPLEFT", 16, y)
+        local bar = parent:CreateTexture(nil, "ARTWORK")
+        bar:SetColorTexture(unpack(Skin.C.accent))
+        bar:SetSize(3, 14)
+        bar:SetPoint("TOPLEFT", 0, y)
+        local fs = Skin.Text(parent, "heading")
+        fs:SetPoint("LEFT", bar, "RIGHT", 8, 0)
         fs:SetText(text)
         y = y - 26
     end

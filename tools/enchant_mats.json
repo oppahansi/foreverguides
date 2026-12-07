@@ -1,0 +1,1527 @@
+{
+ "10546": {
+  "id": 12597,
+  "mats": [
+   {
+    "id": 10559,
+    "n": 1,
+    "name": "Mithril Tube"
+   },
+   {
+    "id": 7909,
+    "n": 2,
+    "name": "Aquamarine"
+   },
+   {
+    "id": 4304,
+    "n": 2,
+    "name": "Thick Leather"
+   }
+  ],
+  "via": "spell"
+ },
+ "10548": {
+  "id": 12620,
+  "mats": [
+   {
+    "id": 10559,
+    "n": 1,
+    "name": "Mithril Tube"
+   },
+   {
+    "id": 7910,
+    "n": 1,
+    "name": "Star Ruby"
+   },
+   {
+    "id": 6037,
+    "n": 2,
+    "name": "Truesilver Bar"
+   }
+  ],
+  "via": "spell"
+ },
+ "11039": {
+  "id": 13419,
+  "mats": [
+   {
+    "id": 10998,
+    "n": 1,
+    "name": "Lesser Astral Essence"
+   }
+  ],
+  "via": "spell"
+ },
+ "11081": {
+  "id": 13464,
+  "mats": [
+   {
+    "id": 10940,
+    "n": 1,
+    "name": "Strange Dust"
+   },
+   {
+    "id": 10978,
+    "n": 1,
+    "name": "Small Glimmering Shard"
+   }
+  ],
+  "via": "spell"
+ },
+ "11101": {
+  "id": 13536,
+  "mats": [
+   {
+    "id": 11083,
+    "n": 1,
+    "name": "Soul Dust"
+   }
+  ],
+  "via": "spell"
+ },
+ "11168": {
+  "id": 13689,
+  "mats": [
+   {
+    "id": 11135,
+    "n": 1,
+    "name": "Greater Mystic Essence"
+   },
+   {
+    "id": 11137,
+    "n": 1,
+    "name": "Vision Dust"
+   },
+   {
+    "id": 11139,
+    "n": 1,
+    "name": "Large Glowing Shard"
+   }
+  ],
+  "via": "spell"
+ },
+ "11202": {
+  "id": 13817,
+  "mats": [
+   {
+    "id": 11137,
+    "n": 2,
+    "name": "Vision Dust"
+   }
+  ],
+  "via": "spell"
+ },
+ "11206": {
+  "id": 13882,
+  "mats": [
+   {
+    "id": 11174,
+    "n": 1,
+    "name": "Lesser Nether Essence"
+   }
+  ],
+  "via": "spell"
+ },
+ "11207": {
+  "id": 13898,
+  "mats": [
+   {
+    "id": 11177,
+    "n": 2,
+    "name": "Small Radiant Shard"
+   },
+   {
+    "id": 7078,
+    "n": 1,
+    "name": "Essence of Fire"
+   }
+  ],
+  "via": "spell"
+ },
+ "11223": {
+  "id": 13931,
+  "mats": [
+   {
+    "id": 11174,
+    "n": 2,
+    "name": "Lesser Nether Essence"
+   },
+   {
+    "id": 11176,
+    "n": 1,
+    "name": "Dream Dust"
+   }
+  ],
+  "via": "spell"
+ },
+ "11225": {
+  "id": 13945,
+  "mats": [
+   {
+    "id": 11176,
+    "n": 3,
+    "name": "Dream Dust"
+   }
+  ],
+  "via": "spell"
+ },
+ "11645": {
+  "gold": 30,
+  "id": 4484,
+  "mats": [
+   {
+    "id": 11754,
+    "n": 1,
+    "name": "Black Diamond"
+   },
+   {
+    "id": 11737,
+    "n": 1,
+    "name": "Libram of Voracity"
+   },
+   {
+    "id": 11951,
+    "n": 4,
+    "name": "Whipper Root Tuber"
+   },
+   {
+    "id": 11563,
+    "n": 4,
+    "name": "Crystal Force"
+   }
+  ],
+  "via": "quest"
+ },
+ "11646": {
+  "gold": 30,
+  "id": 4484,
+  "mats": [
+   {
+    "id": 11754,
+    "n": 1,
+    "name": "Black Diamond"
+   },
+   {
+    "id": 11737,
+    "n": 1,
+    "name": "Libram of Voracity"
+   },
+   {
+    "id": 11951,
+    "n": 4,
+    "name": "Whipper Root Tuber"
+   },
+   {
+    "id": 11563,
+    "n": 4,
+    "name": "Crystal Force"
+   }
+  ],
+  "via": "quest"
+ },
+ "11647": {
+  "gold": 30,
+  "id": 4484,
+  "mats": [
+   {
+    "id": 11754,
+    "n": 1,
+    "name": "Black Diamond"
+   },
+   {
+    "id": 11737,
+    "n": 1,
+    "name": "Libram of Voracity"
+   },
+   {
+    "id": 11951,
+    "n": 4,
+    "name": "Whipper Root Tuber"
+   },
+   {
+    "id": 11563,
+    "n": 4,
+    "name": "Crystal Force"
+   }
+  ],
+  "via": "quest"
+ },
+ "11648": {
+  "gold": 30,
+  "id": 4484,
+  "mats": [
+   {
+    "id": 11754,
+    "n": 1,
+    "name": "Black Diamond"
+   },
+   {
+    "id": 11737,
+    "n": 1,
+    "name": "Libram of Voracity"
+   },
+   {
+    "id": 11951,
+    "n": 4,
+    "name": "Whipper Root Tuber"
+   },
+   {
+    "id": 11563,
+    "n": 4,
+    "name": "Crystal Force"
+   }
+  ],
+  "via": "quest"
+ },
+ "15564": {
+  "id": 19058,
+  "mats": [
+   {
+    "id": 8170,
+    "n": 5,
+    "name": "Rugged Leather"
+   }
+  ],
+  "via": "spell"
+ },
+ "16214": {
+  "id": 20008,
+  "mats": [
+   {
+    "id": 16202,
+    "n": 2,
+    "name": "Lesser Eternal Essence"
+   }
+  ],
+  "via": "spell"
+ },
+ "16215": {
+  "id": 20020,
+  "mats": [
+   {
+    "id": 11176,
+    "n": 6,
+    "name": "Dream Dust"
+   }
+  ],
+  "via": "spell"
+ },
+ "16217": {
+  "id": 20017,
+  "mats": [
+   {
+    "id": 11176,
+    "n": 6,
+    "name": "Dream Dust"
+   }
+  ],
+  "via": "spell"
+ },
+ "16219": {
+  "id": 20012,
+  "mats": [
+   {
+    "id": 16202,
+    "n": 2,
+    "name": "Lesser Eternal Essence"
+   },
+   {
+    "id": 16204,
+    "n": 2,
+    "name": "Illusion Dust"
+   }
+  ],
+  "via": "spell"
+ },
+ "16221": {
+  "id": 20026,
+  "mats": [
+   {
+    "id": 16204,
+    "n": 6,
+    "name": "Illusion Dust"
+   },
+   {
+    "id": 14343,
+    "n": 1,
+    "name": "Small Brilliant Shard"
+   }
+  ],
+  "via": "spell"
+ },
+ "16224": {
+  "id": 20015,
+  "mats": [
+   {
+    "id": 16204,
+    "n": 8,
+    "name": "Illusion Dust"
+   }
+  ],
+  "via": "spell"
+ },
+ "16242": {
+  "id": 20028,
+  "mats": [
+   {
+    "id": 16203,
+    "n": 3,
+    "name": "Greater Eternal Essence"
+   },
+   {
+    "id": 14343,
+    "n": 1,
+    "name": "Small Brilliant Shard"
+   }
+  ],
+  "via": "spell"
+ },
+ "16244": {
+  "id": 20013,
+  "mats": [
+   {
+    "id": 16203,
+    "n": 4,
+    "name": "Greater Eternal Essence"
+   },
+   {
+    "id": 16204,
+    "n": 4,
+    "name": "Illusion Dust"
+   }
+  ],
+  "via": "spell"
+ },
+ "16245": {
+  "id": 20023,
+  "mats": [
+   {
+    "id": 16203,
+    "n": 8,
+    "name": "Greater Eternal Essence"
+   }
+  ],
+  "via": "spell"
+ },
+ "16246": {
+  "id": 20010,
+  "mats": [
+   {
+    "id": 16204,
+    "n": 6,
+    "name": "Illusion Dust"
+   },
+   {
+    "id": 16203,
+    "n": 6,
+    "name": "Greater Eternal Essence"
+   }
+  ],
+  "via": "spell"
+ },
+ "16247": {
+  "id": 20030,
+  "mats": [
+   {
+    "id": 14344,
+    "n": 4,
+    "name": "Large Brilliant Shard"
+   },
+   {
+    "id": 16204,
+    "n": 10,
+    "name": "Illusion Dust"
+   }
+  ],
+  "via": "spell"
+ },
+ "16250": {
+  "id": 20031,
+  "mats": [
+   {
+    "id": 14344,
+    "n": 2,
+    "name": "Large Brilliant Shard"
+   },
+   {
+    "id": 16203,
+    "n": 10,
+    "name": "Greater Eternal Essence"
+   }
+  ],
+  "via": "spell"
+ },
+ "16251": {
+  "id": 20011,
+  "mats": [
+   {
+    "id": 16204,
+    "n": 15,
+    "name": "Illusion Dust"
+   }
+  ],
+  "via": "spell"
+ },
+ "16252": {
+  "id": 20034,
+  "mats": [
+   {
+    "id": 14344,
+    "n": 4,
+    "name": "Large Brilliant Shard"
+   },
+   {
+    "id": 12811,
+    "n": 2,
+    "name": "Righteous Orb"
+   }
+  ],
+  "via": "spell"
+ },
+ "16253": {
+  "id": 20025,
+  "mats": [
+   {
+    "id": 14344,
+    "n": 4,
+    "name": "Large Brilliant Shard"
+   },
+   {
+    "id": 16204,
+    "n": 15,
+    "name": "Illusion Dust"
+   },
+   {
+    "id": 16203,
+    "n": 10,
+    "name": "Greater Eternal Essence"
+   }
+  ],
+  "via": "spell"
+ },
+ "18329": {
+  "id": 7483,
+  "mats": [
+   {
+    "id": 18332,
+    "n": 1,
+    "name": "Libram of Rapidity"
+   },
+   {
+    "id": 18335,
+    "n": 1,
+    "name": "Pristine Black Diamond"
+   },
+   {
+    "id": 14344,
+    "n": 2,
+    "name": "Large Brilliant Shard"
+   },
+   {
+    "id": 12938,
+    "n": 2,
+    "name": "Blood of Heroes"
+   }
+  ],
+  "via": "quest"
+ },
+ "18330": {
+  "id": 7484,
+  "mats": [
+   {
+    "id": 18333,
+    "n": 1,
+    "name": "Libram of Focus"
+   },
+   {
+    "id": 18335,
+    "n": 1,
+    "name": "Pristine Black Diamond"
+   },
+   {
+    "id": 14344,
+    "n": 4,
+    "name": "Large Brilliant Shard"
+   },
+   {
+    "id": 12753,
+    "n": 2,
+    "name": "Skin of Shadow"
+   }
+  ],
+  "via": "quest"
+ },
+ "18331": {
+  "id": 7485,
+  "mats": [
+   {
+    "id": 18334,
+    "n": 1,
+    "name": "Libram of Protection"
+   },
+   {
+    "id": 18335,
+    "n": 1,
+    "name": "Pristine Black Diamond"
+   },
+   {
+    "id": 14344,
+    "n": 2,
+    "name": "Large Brilliant Shard"
+   },
+   {
+    "id": 12735,
+    "n": 1,
+    "name": "Frayed Abomination Stitching"
+   }
+  ],
+  "via": "quest"
+ },
+ "19444": {
+  "id": 23799,
+  "mats": [
+   {
+    "id": 14344,
+    "n": 6,
+    "name": "Large Brilliant Shard"
+   },
+   {
+    "id": 16203,
+    "n": 6,
+    "name": "Greater Eternal Essence"
+   },
+   {
+    "id": 16204,
+    "n": 4,
+    "name": "Illusion Dust"
+   },
+   {
+    "id": 7076,
+    "n": 2,
+    "name": "Essence of Earth"
+   }
+  ],
+  "via": "spell"
+ },
+ "19445": {
+  "id": 23800,
+  "mats": [
+   {
+    "id": 14344,
+    "n": 6,
+    "name": "Large Brilliant Shard"
+   },
+   {
+    "id": 16203,
+    "n": 6,
+    "name": "Greater Eternal Essence"
+   },
+   {
+    "id": 16204,
+    "n": 4,
+    "name": "Illusion Dust"
+   },
+   {
+    "id": 7082,
+    "n": 2,
+    "name": "Essence of Air"
+   }
+  ],
+  "via": "spell"
+ },
+ "19446": {
+  "id": 23801,
+  "mats": [
+   {
+    "id": 16204,
+    "n": 16,
+    "name": "Illusion Dust"
+   },
+   {
+    "id": 16203,
+    "n": 4,
+    "name": "Greater Eternal Essence"
+   },
+   {
+    "id": 7080,
+    "n": 2,
+    "name": "Essence of Water"
+   }
+  ],
+  "via": "spell"
+ },
+ "19447": {
+  "id": 23802,
+  "mats": [
+   {
+    "id": 14344,
+    "n": 2,
+    "name": "Large Brilliant Shard"
+   },
+   {
+    "id": 16204,
+    "n": 20,
+    "name": "Illusion Dust"
+   },
+   {
+    "id": 16203,
+    "n": 4,
+    "name": "Greater Eternal Essence"
+   },
+   {
+    "id": 12803,
+    "n": 6,
+    "name": "Living Essence"
+   }
+  ],
+  "via": "spell"
+ },
+ "19448": {
+  "id": 23803,
+  "mats": [
+   {
+    "id": 14344,
+    "n": 10,
+    "name": "Large Brilliant Shard"
+   },
+   {
+    "id": 16203,
+    "n": 8,
+    "name": "Greater Eternal Essence"
+   },
+   {
+    "id": 16204,
+    "n": 15,
+    "name": "Illusion Dust"
+   }
+  ],
+  "via": "spell"
+ },
+ "19449": {
+  "id": 23804,
+  "mats": [
+   {
+    "id": 14344,
+    "n": 15,
+    "name": "Large Brilliant Shard"
+   },
+   {
+    "id": 16203,
+    "n": 12,
+    "name": "Greater Eternal Essence"
+   },
+   {
+    "id": 16204,
+    "n": 20,
+    "name": "Illusion Dust"
+   }
+  ],
+  "via": "spell"
+ },
+ "22392": {
+  "id": 27837,
+  "mats": [
+   {
+    "id": 14344,
+    "n": 10,
+    "name": "Large Brilliant Shard"
+   },
+   {
+    "id": 16203,
+    "n": 6,
+    "name": "Greater Eternal Essence"
+   },
+   {
+    "id": 16204,
+    "n": 14,
+    "name": "Illusion Dust"
+   },
+   {
+    "id": 7082,
+    "n": 4,
+    "name": "Essence of Air"
+   }
+  ],
+  "via": "spell"
+ },
+ "249475": {
+  "id": 1248459,
+  "mats": [
+   {
+    "id": 10938,
+    "n": 2,
+    "name": "Lesser Magic Essence"
+   }
+  ],
+  "via": "spell"
+ },
+ "249488": {
+  "id": 1248497,
+  "mats": [
+   {
+    "id": 11137,
+    "n": 1,
+    "name": "Vision Dust"
+   }
+  ],
+  "via": "spell"
+ },
+ "249489": {
+  "id": 1248498,
+  "mats": [
+   {
+    "id": 11134,
+    "n": 2,
+    "name": "Lesser Mystic Essence"
+   }
+  ],
+  "via": "spell"
+ },
+ "249496": {
+  "id": 1249019,
+  "mats": [
+   {
+    "id": 11175,
+    "n": 4,
+    "name": "Greater Nether Essence"
+   },
+   {
+    "id": 11178,
+    "n": 4,
+    "name": "Large Radiant Shard"
+   },
+   {
+    "id": 11176,
+    "n": 10,
+    "name": "Dream Dust"
+   },
+   {
+    "id": 249410,
+    "n": 4,
+    "name": "Sulfuric Acid"
+   },
+   {
+    "id": 249425,
+    "n": 4,
+    "name": "Bauxite"
+   }
+  ],
+  "via": "spell"
+ },
+ "249502": {
+  "id": 1249057,
+  "mats": [
+   {
+    "id": 11175,
+    "n": 5,
+    "name": "Greater Nether Essence"
+   },
+   {
+    "id": 11178,
+    "n": 3,
+    "name": "Large Radiant Shard"
+   },
+   {
+    "id": 11176,
+    "n": 8,
+    "name": "Dream Dust"
+   },
+   {
+    "id": 249409,
+    "n": 4,
+    "name": "Cerulean Dye"
+   },
+   {
+    "id": 249430,
+    "n": 4,
+    "name": "Magenta Dye"
+   }
+  ],
+  "via": "spell"
+ },
+ "249503": {
+  "id": 1249058,
+  "mats": [
+   {
+    "id": 11175,
+    "n": 3,
+    "name": "Greater Nether Essence"
+   },
+   {
+    "id": 11178,
+    "n": 5,
+    "name": "Large Radiant Shard"
+   },
+   {
+    "id": 11176,
+    "n": 4,
+    "name": "Dream Dust"
+   },
+   {
+    "id": 249391,
+    "n": 4,
+    "name": "Pyrite"
+   },
+   {
+    "id": 249424,
+    "n": 4,
+    "name": "Rosecap"
+   }
+  ],
+  "via": "spell"
+ },
+ "249504": {
+  "id": 1249059,
+  "mats": [
+   {
+    "id": 11175,
+    "n": 2,
+    "name": "Greater Nether Essence"
+   },
+   {
+    "id": 11178,
+    "n": 8,
+    "name": "Large Radiant Shard"
+   },
+   {
+    "id": 11176,
+    "n": 6,
+    "name": "Dream Dust"
+   },
+   {
+    "id": 249410,
+    "n": 4,
+    "name": "Sulfuric Acid"
+   },
+   {
+    "id": 249430,
+    "n": 4,
+    "name": "Magenta Dye"
+   }
+  ],
+  "via": "spell"
+ },
+ "249505": {
+  "id": 1249060,
+  "mats": [
+   {
+    "id": 11175,
+    "n": 8,
+    "name": "Greater Nether Essence"
+   },
+   {
+    "id": 11178,
+    "n": 2,
+    "name": "Large Radiant Shard"
+   },
+   {
+    "id": 11176,
+    "n": 2,
+    "name": "Dream Dust"
+   },
+   {
+    "id": 249409,
+    "n": 4,
+    "name": "Cerulean Dye"
+   },
+   {
+    "id": 249430,
+    "n": 4,
+    "name": "Magenta Dye"
+   }
+  ],
+  "via": "spell"
+ },
+ "249514": {
+  "id": 1248500,
+  "mats": [
+   {
+    "id": 11176,
+    "n": 3,
+    "name": "Dream Dust"
+   },
+   {
+    "id": 11174,
+    "n": 1,
+    "name": "Lesser Nether Essence"
+   }
+  ],
+  "via": "spell"
+ },
+ "249524": {
+  "id": 1248599,
+  "mats": [
+   {
+    "id": 16204,
+    "n": 3,
+    "name": "Illusion Dust"
+   },
+   {
+    "id": 16203,
+    "n": 3,
+    "name": "Greater Eternal Essence"
+   },
+   {
+    "id": 14344,
+    "n": 1,
+    "name": "Large Brilliant Shard"
+   }
+  ],
+  "via": "spell"
+ },
+ "249525": {
+  "id": 1248607,
+  "mats": [
+   {
+    "id": 248819,
+    "n": 4,
+    "name": "Fel Crystal"
+   },
+   {
+    "id": 16203,
+    "n": 6,
+    "name": "Greater Eternal Essence"
+   },
+   {
+    "id": 7076,
+    "n": 4,
+    "name": "Essence of Earth"
+   },
+   {
+    "id": 12808,
+    "n": 4,
+    "name": "Essence of Undeath"
+   },
+   {
+    "id": 20725,
+    "n": 4,
+    "name": "Nexus Crystal"
+   },
+   {
+    "id": 248820,
+    "n": 2,
+    "name": "Torbernite"
+   }
+  ],
+  "via": "spell"
+ },
+ "249526": {
+  "id": 1248636,
+  "mats": [
+   {
+    "id": 248819,
+    "n": 4,
+    "name": "Fel Crystal"
+   },
+   {
+    "id": 16203,
+    "n": 6,
+    "name": "Greater Eternal Essence"
+   },
+   {
+    "id": 249726,
+    "n": 4,
+    "name": "Azerothium Bar"
+   },
+   {
+    "id": 249274,
+    "n": 4,
+    "name": "Stranglevine"
+   },
+   {
+    "id": 20725,
+    "n": 4,
+    "name": "Nexus Crystal"
+   },
+   {
+    "id": 248820,
+    "n": 4,
+    "name": "Torbernite"
+   }
+  ],
+  "via": "spell"
+ },
+ "249534": {
+  "id": 1213626,
+  "mats": [
+   {
+    "id": 20725,
+    "n": 2,
+    "name": "Nexus Crystal"
+   },
+   {
+    "id": 14344,
+    "n": 5,
+    "name": "Large Brilliant Shard"
+   },
+   {
+    "id": 12753,
+    "n": 2,
+    "name": "Skin of Shadow"
+   }
+  ],
+  "via": "spell"
+ },
+ "249535": {
+  "id": 1248645,
+  "mats": [
+   {
+    "id": 20725,
+    "n": 2,
+    "name": "Nexus Crystal"
+   },
+   {
+    "id": 14344,
+    "n": 5,
+    "name": "Large Brilliant Shard"
+   },
+   {
+    "id": 248822,
+    "n": 4,
+    "name": "Death Lotus"
+   }
+  ],
+  "via": "spell"
+ },
+ "249536": {
+  "id": 1213622,
+  "mats": [
+   {
+    "id": 20725,
+    "n": 2,
+    "name": "Nexus Crystal"
+   },
+   {
+    "id": 14344,
+    "n": 5,
+    "name": "Large Brilliant Shard"
+   },
+   {
+    "id": 13180,
+    "n": 5,
+    "name": "Stratholme Holy Water"
+   },
+   {
+    "id": 12735,
+    "n": 2,
+    "name": "Frayed Abomination Stitching"
+   }
+  ],
+  "via": "spell"
+ },
+ "249538": {
+  "id": 1248661,
+  "mats": [
+   {
+    "id": 16203,
+    "n": 10,
+    "name": "Greater Eternal Essence"
+   }
+  ],
+  "via": "spell"
+ },
+ "249539": {
+  "id": 1248665,
+  "mats": [
+   {
+    "id": 14344,
+    "n": 3,
+    "name": "Large Brilliant Shard"
+   }
+  ],
+  "via": "spell"
+ },
+ "252436": {
+  "id": 1255124,
+  "mats": [
+   {
+    "id": 2313,
+    "n": 1,
+    "name": "Medium Armor Kit"
+   },
+   {
+    "id": 10940,
+    "n": 2,
+    "name": "Strange Dust"
+   },
+   {
+    "id": 2455,
+    "n": 2,
+    "name": "Minor Mana Potion"
+   }
+  ],
+  "via": "spell"
+ },
+ "252452": {
+  "id": 1255096,
+  "mats": [
+   {
+    "id": 4265,
+    "n": 1,
+    "name": "Heavy Armor Kit"
+   },
+   {
+    "id": 11083,
+    "n": 2,
+    "name": "Soul Dust"
+   },
+   {
+    "id": 3385,
+    "n": 2,
+    "name": "Lesser Mana Potion"
+   }
+  ],
+  "via": "spell"
+ },
+ "252453": {
+  "id": 1255095,
+  "mats": [
+   {
+    "id": 4265,
+    "n": 1,
+    "name": "Heavy Armor Kit"
+   },
+   {
+    "id": 11083,
+    "n": 2,
+    "name": "Soul Dust"
+   },
+   {
+    "id": 6662,
+    "n": 2,
+    "name": "Elixir of Giant Growth"
+   }
+  ],
+  "via": "spell"
+ },
+ "252462": {
+  "id": 1255074,
+  "mats": [
+   {
+    "id": 8173,
+    "n": 1,
+    "name": "Thick Armor Kit"
+   },
+   {
+    "id": 11137,
+    "n": 2,
+    "name": "Vision Dust"
+   },
+   {
+    "id": 3827,
+    "n": 2,
+    "name": "Mana Potion"
+   }
+  ],
+  "via": "spell"
+ },
+ "252463": {
+  "id": 1255073,
+  "mats": [
+   {
+    "id": 8173,
+    "n": 1,
+    "name": "Thick Armor Kit"
+   },
+   {
+    "id": 11137,
+    "n": 2,
+    "name": "Vision Dust"
+   },
+   {
+    "id": 3391,
+    "n": 2,
+    "name": "Elixir of Ogre Strength"
+   }
+  ],
+  "via": "spell"
+ },
+ "252487": {
+  "id": 1254966,
+  "mats": [
+   {
+    "id": 15564,
+    "n": 1,
+    "name": "Rugged Armor Kit"
+   },
+   {
+    "id": 11176,
+    "n": 2,
+    "name": "Dream Dust"
+   },
+   {
+    "id": 13444,
+    "n": 2,
+    "name": "Major Mana Potion"
+   },
+   {
+    "id": 249429,
+    "n": 1,
+    "name": "Pristine Scale"
+   },
+   {
+    "id": 248824,
+    "n": 1,
+    "name": "Fel Hide"
+   }
+  ],
+  "via": "spell"
+ },
+ "252488": {
+  "id": 1254965,
+  "mats": [
+   {
+    "id": 15564,
+    "n": 1,
+    "name": "Rugged Armor Kit"
+   },
+   {
+    "id": 11176,
+    "n": 2,
+    "name": "Dream Dust"
+   },
+   {
+    "id": 9206,
+    "n": 2,
+    "name": "Elixir of Greater Strength"
+   },
+   {
+    "id": 249429,
+    "n": 1,
+    "name": "Pristine Scale"
+   },
+   {
+    "id": 248824,
+    "n": 1,
+    "name": "Fel Hide"
+   }
+  ],
+  "via": "spell"
+ },
+ "273600": {
+  "id": 1219579,
+  "mats": [
+   {
+    "id": 14344,
+    "n": 6,
+    "name": "Large Brilliant Shard"
+   },
+   {
+    "id": 16204,
+    "n": 18,
+    "name": "Illusion Dust"
+   },
+   {
+    "id": 7082,
+    "n": 1,
+    "name": "Essence of Air"
+   },
+   {
+    "id": 7080,
+    "n": 1,
+    "name": "Essence of Water"
+   }
+  ],
+  "via": "spell"
+ },
+ "273601": {
+  "id": 1219580,
+  "mats": [
+   {
+    "id": 20725,
+    "n": 3,
+    "name": "Nexus Crystal"
+   },
+   {
+    "id": 16204,
+    "n": 24,
+    "name": "Illusion Dust"
+   },
+   {
+    "id": 12938,
+    "n": 1,
+    "name": "Blood of Heroes"
+   },
+   {
+    "id": 8831,
+    "n": 6,
+    "name": "Purple Lotus"
+   }
+  ],
+  "via": "spell"
+ },
+ "273604": {
+  "id": 1219587,
+  "mats": [
+   {
+    "id": 16203,
+    "n": 3,
+    "name": "Greater Eternal Essence"
+   },
+   {
+    "id": 16204,
+    "n": 9,
+    "name": "Illusion Dust"
+   },
+   {
+    "id": 7078,
+    "n": 1,
+    "name": "Essence of Fire"
+   }
+  ],
+  "via": "spell"
+ },
+ "273606": {
+  "id": 1220624,
+  "mats": [
+   {
+    "id": 16203,
+    "n": 3,
+    "name": "Greater Eternal Essence"
+   },
+   {
+    "id": 16204,
+    "n": 9,
+    "name": "Illusion Dust"
+   },
+   {
+    "id": 12808,
+    "n": 12,
+    "name": "Essence of Undeath"
+   },
+   {
+    "id": 8831,
+    "n": 2,
+    "name": "Purple Lotus"
+   }
+  ],
+  "via": "spell"
+ },
+ "273623": {
+  "id": 1248640,
+  "mats": [
+   {
+    "id": 20725,
+    "n": 4,
+    "name": "Nexus Crystal"
+   },
+   {
+    "id": 16203,
+    "n": 8,
+    "name": "Greater Eternal Essence"
+   },
+   {
+    "id": 7076,
+    "n": 4,
+    "name": "Essence of Earth"
+   }
+  ],
+  "via": "spell"
+ },
+ "279258": {
+  "id": 1306532,
+  "mats": [
+   {
+    "id": 248825,
+    "n": 22,
+    "name": "Fel Leather"
+   },
+   {
+    "id": 14341,
+    "n": 3,
+    "name": "Rune Thread"
+   }
+  ],
+  "via": "spell"
+ },
+ "4406": {
+  "id": 3978,
+  "mats": [
+   {
+    "id": 4371,
+    "n": 1,
+    "name": "Bronze Tube"
+   },
+   {
+    "id": 1206,
+    "n": 1,
+    "name": "Moss Agate"
+   }
+  ],
+  "via": "spell"
+ },
+ "4407": {
+  "id": 3979,
+  "mats": [
+   {
+    "id": 4371,
+    "n": 1,
+    "name": "Bronze Tube"
+   },
+   {
+    "id": 1529,
+    "n": 1,
+    "name": "Jade"
+   },
+   {
+    "id": 3864,
+    "n": 1,
+    "name": "Citrine"
+   }
+  ],
+  "via": "spell"
+ },
+ "6043": {
+  "id": 7222,
+  "mats": [
+   {
+    "id": 3575,
+    "n": 4,
+    "name": "Iron Bar"
+   },
+   {
+    "id": 3478,
+    "n": 2,
+    "name": "Coarse Grinding Stone"
+   },
+   {
+    "id": 1705,
+    "n": 1,
+    "name": "Lesser Moonstone"
+   }
+  ],
+  "via": "spell"
+ },
+ "6377": {
+  "id": 7867,
+  "mats": [
+   {
+    "id": 10940,
+    "n": 3,
+    "name": "Strange Dust"
+   },
+   {
+    "id": 10998,
+    "n": 1,
+    "name": "Lesser Astral Essence"
+   }
+  ],
+  "via": "spell"
+ },
+ "8173": {
+  "id": 10487,
+  "mats": [
+   {
+    "id": 4304,
+    "n": 5,
+    "name": "Thick Leather"
+   },
+   {
+    "id": 4291,
+    "n": 1,
+    "name": "Silken Thread"
+   }
+  ],
+  "via": "spell"
+ }
+}

@@ -6,12 +6,13 @@ local format = string.format
 local Util = {}
 ns.Util = Util
 
-Util.ADDON_COLOR = "ff33ccff"
+Util.ADDON_COLOR = "ff21b3db"
 Util.GREEN = "ff40ff40"
 Util.YELLOW = "ffffd100"
 Util.GREY = "ff9d9d9d"
 Util.ORANGE = "ffff8000"
 Util.WHITE = "ffffffff"
+Util.FACTION_COLORS = { A = "ff4a9eff", H = "ffe0403a" }
 
 function Util.Color(text, argb)
     return format("|c%s%s|r", argb, text)
@@ -62,9 +63,15 @@ function Util.HexToARGB(hex)
     return "ff" .. hex:lower()
 end
 
-function Util.ClassColored(text)
-    local class = ns.Data and ns.Data.class
+function Util.ClassColored(text, class)
+    class = class or (ns.Data and ns.Data.class)
     return Util.Color(text, class and Util.HexToARGB(class.color) or Util.WHITE)
+end
+
+-- Whether a spec belongs to the player's class and side. Other guides can be browsed, but the player's gear and
+-- upgrades are not compared with them.
+function Util.IsOwnGuide(spec)
+    return spec.class == ns.Data.class
 end
 
 -- "30303213002-0505300451221-" -> { {3,0,3,...}, {0,5,0,...}, {} }: ranks per tree in layout order.

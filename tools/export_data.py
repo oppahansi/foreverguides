@@ -7,7 +7,10 @@ Usage:
 The source folder can also be given with the FOREVERGUIDES_DATA environment variable.
 Only the fields the addon reads are kept, so the generated files stay small and load fast.
 Each class is wrapped in a loader function: the addon builds the table for the player's
-class only and drops the other loaders, so their tables are never created.
+class at login and the other classes when they are first browsed.
+
+Everything is written once for both sides. What only one side has carries fac = "A" or "H"; a text that
+differs per side is written as { A = ..., H = ... }. Core/Data.lua resolves both for the side shown.
 """
 
 from __future__ import annotations
@@ -38,6 +41,7 @@ INSTANCE_IDS = {
 SHORT_NAMES = {
     ("druid", "cat"): "Feral Cat",
     ("druid", "bear"): "Feral Bear",
+    ("druid", "bearraid"): "Bear Raid",
     ("druid", "resto"): "Resto",
     ("hunter", "bm"): "BM",
     ("hunter", "mm"): "MM",
@@ -46,6 +50,7 @@ SHORT_NAMES = {
     ("hunter", "t05"): "T0.5 BM/MM",
     ("paladin", "ret"): "Ret",
     ("paladin", "prot"): "Prot",
+    ("paladin", "protraid"): "Prot Raid",
     ("priest", "disc"): "Disc",
     ("rogue", "combat_ss"): "Combat SS",
     ("rogue", "combat_bs"): "Combat Daggers",
@@ -61,6 +66,7 @@ SHORT_NAMES = {
     ("warrior", "fury"): "Fury DW",
     ("warrior", "fury2h"): "Fury 2H",
     ("warrior", "prot"): "Prot",
+    ("warrior", "protraid"): "Prot Raid",
 }
 
 IDENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
@@ -116,6 +122,170 @@ def to_lua(v, indent: int = 0) -> str:
         return flat
     pad = "  " * (indent + 1)
     return "{\n" + "".join(f"{pad}{p},\n" for p in parts) + "  " * indent + "}"
+
+
+# --------------------------------------------------------------------------- sides
+
+SIDES = ("A", "H")
+
+# Vendors and reputations in source texts that carry no (A)/(H) mark of their own.
+SOURCE_SIDES = {
+    "Gaelden Hammersmith": "A", "Thanthaldis Snowgleam": "A", "Illiyana Moonblaze": "A", "Samuel Hawke": "A",
+    "Grunnda Wolfheart": "H", "Jekyll Flandring": "H", "Kelm Hargunth": "H", "Rutherford Twing": "H",
+    "The League of Arathor": "A", "Theramore Expeditionary Force": "A",
+    "The Defilers": "H", "Darkspear Raiders": "H",
+    "Dalria": "A", "Mythrin'dir": "A", "Kulwia": "H", "Daniel Bartlett": "H", "Banalash": "H", "Nata Dawnstrider": "H",
+}
+HONOR = "PvP reward (honor)"  # either side; says nothing about who can get the item
+
+# Racial abilities in rotation steps, and the race switches some steps have instead.
+RACIALS = {"Blood Fury": "H", "Berserking": "H", "Shadowguard": "H",
+           "Elune's Light": "A", "Elunes Light": "A", "Eureka!": "A", "Stoneform": "A", "Starshards": "A"}
+RACE_SWITCHES = {"[Troll]": "H", "[Night Elf]": "A", "[Gnome]": "A", "[Gnome Eureka - Should Cast]": "A"}
+
+# Rotation advice that names racials: (Alliance text, Horde text).
+SIDE_TEXTS = {
+    "Race spells: Troll Shadowguard before the pull, Night Elf Elune's Light and Gnome Eureka when your DoTs are up "
+    "for 8 to 10 more seconds.": (
+        "Race spells: Night Elf Elune's Light and Gnome Eureka when your DoTs are up for 8 to 10 more seconds.",
+        "Race spells: Troll Shadowguard before the pull."),
+    "Priority: Shadow Word: Pain (if missing) > Devouring Plague (if missing) > Mind Blast > Shadow Word: Death > "
+    "Starshards (Night Elf, when it beats Mind Flay and Mind Blast is more than 4 s away) > Inner Focus into Mind Flay "
+    "> Mind Flay for 3 ticks.": (
+        None,
+        "Priority: Shadow Word: Pain (if missing) > Devouring Plague (if missing) > Mind Blast > Shadow Word: Death > "
+        "Inner Focus into Mind Flay > Mind Flay for 3 ticks."),
+    "Burst window: Blood Fury or Elune's Light, Blade Flurry, Adrenaline Rush, the potion and on-use trinkets "
+    "together. Thistle Tea when energy is under 15.": (
+        "Burst window: Elune's Light, Blade Flurry, Adrenaline Rush, the potion and on-use trinkets together. "
+        "Thistle Tea when energy is under 15.",
+        "Burst window: Blood Fury, Blade Flurry, Adrenaline Rush, the potion and on-use trinkets together. "
+        "Thistle Tea when energy is under 15."),
+    "Thistle Tea at low energy, Adrenaline Rush or Blood Fury in the burst window.": (
+        "Thistle Tea at low energy, Adrenaline Rush in the burst window.", None),
+    "Open with Lightning Bolt. Use Lightning Mastery, Blood Fury or Berserking on cooldown for burst.": (
+        "Open with Lightning Bolt. Use Lightning Mastery on cooldown for burst.", None),
+    "Use Frozen Heart of the Mountain, the Major Spellblasting Potion, Eureka! and Blood Fury once Wrack and the DoTs "
+    "are up.": (
+        "Use Frozen Heart of the Mountain, the Major Spellblasting Potion and Eureka! once Wrack and the DoTs are up.",
+        "Use Frozen Heart of the Mountain, the Major Spellblasting Potion and Blood Fury once Wrack and the DoTs are "
+        "up."),
+    "Use trinkets, the Major Spellblasting Potion and Blood Fury or Berserking together, with a Shadow Bolt cast first "
+    "so the buffs cover it.": (
+        "Use trinkets and the Major Spellblasting Potion together, with a Shadow Bolt cast first so the buffs cover "
+        "it.", None),
+    "Use Frozen Heart of the Mountain, the Major Spellblasting Potion, Eureka!, Blood Fury or Berserking together "
+    "while Doom is ticking.": (
+        "Use Frozen Heart of the Mountain, the Major Spellblasting Potion and Eureka! together while Doom is ticking.",
+        "Use Frozen Heart of the Mountain, the Major Spellblasting Potion, Blood Fury or Berserking together while "
+        "Doom is ticking."),
+}
+
+
+def side_text(text):
+    """A rotation advice line, as { A, H } where it names one side's racials."""
+    if text in SIDE_TEXTS:
+        a, h = SIDE_TEXTS[text]
+        return {"A": a or text, "H": h or text}
+    if any(name in text for name in RACIALS):
+        print(f"  warning: racials in a text without side versions: {text}", file=sys.stderr)
+    return text
+
+
+def source_side(src):
+    """The side of a source: its own `f` mark, else read from its text."""
+    if isinstance(src, dict):
+        if "f" in src:
+            return src["f"]
+        src = src["t"]
+    text = src
+    for mark, side in ((" (A)", "A"), (" (H)", "H")):
+        if text.endswith(mark):
+            return side
+    return next((side for name, side in SOURCE_SIDES.items() if name in text), None)
+
+
+def pick_side(p):
+    """The side an item belongs to: its own restriction, else the side all of its sources are on."""
+    if p.get("fac"):
+        return p["fac"]
+    sides = {source_side(s) for s in p.get("src") or [] if s["t"] != HONOR}
+    return sides.pop() if len(sides) == 1 else None
+
+
+def text_of(src):
+    return src["t"] if isinstance(src, dict) else src
+
+
+def side_source(srcs, only=None):
+    """The first source a side can use, per side; one text if that is the same for both or for an item of one side."""
+    if not srcs:
+        return None
+    first = {side: text_of(next((s for s in srcs if source_side(s) in (None, side)), srcs[0])) for side in SIDES}
+    if only:
+        return first[only]
+    return first["A"] if first["A"] == first["H"] else first
+
+
+def twin_key(slot, p):
+    return (re.sub(r" [12]$", "", slot), p.get("ilvl"), p.get("q"), json.dumps(p.get("stats")), json.dumps(p.get("weapon")))
+
+
+def all_gear(spec):
+    """A spec's gear lists: the main one and each side's own set, if it has one."""
+    yield spec.get("gear") or []
+    for view in (spec.get("byFaction") or {}).values():
+        yield view.get("gear") or []
+
+
+def find_twins(class_data):
+    """{item id: pick} for one-side items whose equal on the other side (same slot, level and stats) is also listed
+    somewhere. Lists are cut off, so some name only one of the two."""
+    by_key = {}
+    for _, data in class_data:
+        for spec in data["specs"]:
+            for g in (g for gear in all_gear(spec) for g in gear):
+                for p in g["picks"]:
+                    side = pick_side(p)
+                    if side and not p.get("alt"):
+                        by_key.setdefault(twin_key(g["slot"], p), {}).setdefault(side, {})[p["id"]] = p
+    twins = {}
+    for sides in by_key.values():
+        if len(sides) == 2 and all(len(v) == 1 for v in sides.values()):
+            (a,), (h,) = sides["A"].values(), sides["H"].values()
+            twins[a["id"]], twins[h["id"]] = h, a
+    return twins
+
+
+def both_sides(picks, twins):
+    """A slot's picks with each one-side item followed by its equal for the other side."""
+    ids = {p["id"] for p in picks}
+    out = []
+    for p in picks:
+        side = pick_side(p)
+        out.append({**p, "fac": side})
+        other = p.get("alt") or twins.get(p["id"])
+        if side and other and other["id"] not in ids:
+            # A twin's quality is the item's own when its record has none; a missing icon comes from the client.
+            out.append({"id": other["id"], "name": other["name"], "q": other.get("q") or p.get("q"),
+                        "icon": other.get("icon"),
+                        "ep": p.get("ep"), "src": other.get("src"), "set": other.get("set"),
+                        "fac": "H" if side == "A" else "A"})
+    return out
+
+
+def quest_sides(d):
+    """{"Quest: X": side} for quests only one side has, read from the gear sources."""
+    seen = {}
+    for spec in d["specs"]:
+        for g in (g for gear in all_gear(spec) for g in gear):
+            for p in g["picks"]:
+                for s in p.get("src") or []:
+                    if s["t"].startswith("Quest: "):
+                        side = source_side(s)
+                        name = s["t"][:-4] if side else s["t"]
+                        seen.setdefault(name, set()).add(side)
+    return {name: next(iter(v)) for name, v in seen.items() if len(v) == 1 and None not in v}
 
 
 # --------------------------------------------------------------------------- shaping
@@ -262,6 +432,7 @@ def rot_step(step, known):
         text = "In this order"
     text = plain(text)
     out = {"text": text, "when": plain(when) if isinstance(when, str) else None, "link": link(step.get("link"))}
+    out["fac"] = next((side for name, side in RACIALS.items() if name in text), None) or RACE_SWITCHES.get(out["when"])
     if step.get("at"):
         out = {"at": plain_at(step["at"]), **out}
     if step.get("steps") and text == "Track the target":
@@ -287,15 +458,15 @@ def split_points(split: str | None):
 
 
 def shape_pick(p):
-    src = p.get("src") or []
     return {
         "id": p["id"],
         "name": p["name"],
         "q": p.get("q"),
         "icon": p.get("icon"),
         "ep": p.get("ep"),
-        "src": src[0]["t"] if src else None,
+        "src": side_source(p.get("src"), p.get("fac")),
         "set": p.get("set"),
+        "fac": p.get("fac"),
     }
 
 
@@ -351,7 +522,38 @@ def short_name(class_key, spec):
     return SHORT_NAMES.get((class_key, spec["key"]), spec["name"])
 
 
-def shape_spec(s, class_key):
+def later(x):
+    """The better item that replaces a consumable once it is out in WoW Forever."""
+    if not x:
+        return None
+    return {"id": x.get("id"), "name": x["name"], "what": x.get("what"), "when": x.get("when")}
+
+
+def shape_gear(gear, twins):
+    return [{"slot": g["slot"], "picks": [shape_pick(p) for p in both_sides(g["picks"], twins)]} for g in gear]
+
+
+# Materials per enchant, keyed by the pick's itemId; written by tools/fetch_enchant_mats.py.
+MATS_FILE = Path(__file__).resolve().parent / "enchant_mats.json"
+ENCHANT_MATS = json.loads(MATS_FILE.read_text(encoding="utf-8")) if MATS_FILE.exists() else {}
+MISSING_MATS: set[str] = set()
+
+
+def enchant_mats(p):
+    """{"mats": [{id, n, name}], "gold": n, "quest": true} for an enchant pick, or {} when unknown."""
+    entry = ENCHANT_MATS.get(str(p.get("itemId")))
+    if not entry:
+        MISSING_MATS.add(p["name"])
+        return {}
+    out = {"mats": [{"id": m["id"], "n": m["n"], "name": m["name"]} for m in entry["mats"]]}
+    if entry.get("gold"):
+        out["gold"] = entry["gold"]
+    if entry.get("via") == "quest":
+        out["quest"] = True
+    return out
+
+
+def shape_spec(s, class_key, twins):
     talents = s.get("talents") or []
     detect = next((t for t in talents if t.get("use") == "raid"), talents[0] if talents else None)
     rot = s.get("rotation") or {}
@@ -365,7 +567,10 @@ def shape_spec(s, class_key):
         "weights": s.get("weights") or {},
         "pseudo": s.get("weights_pseudo") or None,
         "caps": s.get("caps") or None,
-        "gear": [{"slot": g["slot"], "picks": [shape_pick(p) for p in g["picks"]]} for g in s.get("gear") or []],
+        "gear": shape_gear(s.get("gear") or [], twins),
+        # A side's own set, where the best set needs an item only the other side can get.
+        "byFaction": {side: {"note": v.get("note"), "ep": v.get("ep"), "gear": shape_gear(v.get("gear") or [], twins)}
+                      for side, v in (s.get("byFaction") or {}).items()} or None,
         "enchants": [
             {
                 "slot": e["slot"],
@@ -377,7 +582,8 @@ def shape_spec(s, class_key):
                         "icon": p.get("icon"),
                         "stats": stats_text(p.get("stats") or []),
                         "ep": p.get("ep"),
-                        "src": (p.get("src") or [None])[0],
+                        "src": side_source(p.get("src")),
+                        **enchant_mats(p),
                     }
                     for p in e["picks"]
                 ],
@@ -386,7 +592,7 @@ def shape_spec(s, class_key):
         ],
         "talents": [shape_talents(t) for t in talents],
         "rotation": {
-            "summary": rot.get("summary") or [],
+            "summary": [side_text(line) for line in rot.get("summary") or []],
             "prepull": rot_steps(rot.get("prepull"), switches(rot, class_key)),
             "priority": rot_steps(rot.get("priority"), switches(rot, class_key)),
         },
@@ -394,7 +600,8 @@ def shape_spec(s, class_key):
             {
                 "group": c["group"],
                 "note": c.get("note") or None,
-                "items": [{"id": i.get("id"), "name": i["name"], "what": i.get("what"), "note": i.get("note") or None}
+                "items": [{"id": i.get("id"), "name": i["name"], "what": i.get("what"), "note": i.get("note") or None,
+                           "later": later(i.get("later"))}
                           for i in c.get("items") or []],
             }
             for c in s.get("consumables") or []
@@ -402,17 +609,18 @@ def shape_spec(s, class_key):
     }
 
 
-def shape_class(d):
+def shape_class(d, twins):
     missing = sorted({z["zone"] for z in d.get("dungeons") or []} - INSTANCE_IDS.keys())
     if missing:
         print(f"  warning: no instance id for {missing}; matched by name only", file=sys.stderr)
     legacy = d.get("legacy") or {}
+    quests = quest_sides(d)
     return {
         "name": d["name"],
         "color": d.get("color"),
         "updated": d.get("updated"),
         "intro": d.get("intro"),
-        "specs": [shape_spec(s, d["class"]) for s in d["specs"]],
+        "specs": [shape_spec(s, d["class"], twins) for s in d["specs"]],
         "talentTrees": talent_layout(d),
         "dungeons": [
             {
@@ -421,8 +629,10 @@ def shape_class(d):
                 "bosses": [
                     {
                         "boss": b["boss"],
+                        "fac": quests.get(b["boss"]),
                         "items": [
                             {"id": i["id"], "name": i["name"], "q": i.get("q"), "slot": i.get("slot"),
+                             "fac": i.get("fac"),
                              "for": [{"spec": f["spec"], "rank": f["rank"]} for f in i.get("for") or []]}
                             for i in b.get("items") or []
                         ],
@@ -449,17 +659,24 @@ def shape_class(d):
 SLOT_GROUP = {"Ring 1": "Rings", "Ring 2": "Rings", "Trinket 1": "Trinkets", "Trinket 2": "Trinkets"}
 
 
-def spec_ranks(spec):
-    """{item id: (rank, is_bis)} for one spec, ranked the same way as BuildSpecIndex in Core/Data.lua."""
+def spec_ranks(spec, side, twins):
+    """{item id: (rank, is_bis)} for one spec and side, ranked the same way as BuildSpecIndex in Core/Data.lua."""
+    gear = []
+    own = (spec.get("byFaction") or {}).get(side)
+    for g in (own or spec).get("gear") or []:
+        picks = [p for p in both_sides(g["picks"], twins) if p["fac"] in (None, side)]
+        gear.append({"slot": g["slot"], "picks": picks})
     groups, order = {}, []
-    for g in spec.get("gear") or []:
+    for g in gear:
         key = SLOT_GROUP.get(g["slot"], g["slot"])
         if key not in groups:
             groups[key] = {"bis": set(), "picks": [], "seen": set()}
             order.append(key)
-        if g["picks"]:
-            groups[key]["bis"].add(g["picks"][0]["id"])
-    for g in spec.get("gear") or []:
+        # Paired slots: the first pick the other slot does not already have.
+        best = next((p["id"] for p in g["picks"] if p["id"] not in groups[key]["bis"]), None)
+        if best:
+            groups[key]["bis"].add(best)
+    for g in gear:
         grp = groups[SLOT_GROUP.get(g["slot"], g["slot"])]
         for p in g["picks"]:
             if p["id"] not in grp["seen"]:
@@ -474,20 +691,21 @@ def spec_ranks(spec):
     return ranks
 
 
-def item_index(class_data):
-    """Cross-class index: spec list plus, per item, "specIndex:rank" entries ("b" marks BiS)."""
-    specs, classes, items = [], {}, {}
+def item_index(class_data, twins):
+    """Cross-class index: spec list plus, per side and item, "specIndex:rank" entries ("b" marks BiS)."""
+    specs, classes, items = [], {}, {side: {} for side in SIDES}
     for token, data in class_data:
         classes[token] = {"name": data["name"], "color": "ff" + (data.get("color") or "#ffffff").lstrip("#").lower()}
         for spec in data["specs"]:
             specs.append([token, spec["key"], spec["name"], short_name(data["class"], spec)])
             idx = len(specs)
-            for item_id, (rank, bis) in spec_ranks(spec).items():
-                items.setdefault(item_id, []).append(f"{idx}:{'b' if bis else ''}{rank}")
+            for side in SIDES:
+                for item_id, (rank, bis) in spec_ranks(spec, side, twins).items():
+                    items[side].setdefault(item_id, []).append(f"{idx}:{'b' if bis else ''}{rank}")
     return {
         "classes": classes,
         "specs": specs,
-        "items": {item_id: ";".join(v) for item_id, v in sorted(items.items())},
+        "items": {side: {item_id: ";".join(v) for item_id, v in sorted(items[side].items())} for side in SIDES},
     }
 
 
@@ -522,20 +740,20 @@ def main() -> int:
     out.mkdir(parents=True, exist_ok=True)
 
     classes = json.loads((src / "classes.json").read_text(encoding="utf-8"))
-    files, class_data = [], []
-    for c in classes:
-        key = c["class"]
-        data = json.loads((src / f"{key}.json").read_text(encoding="utf-8"))
-        token = key.upper()
+    class_data = [
+        (c["class"].upper(), json.loads((src / f"{c['class']}.json").read_text(encoding="utf-8"))) for c in classes
+    ]
+    twins = find_twins(class_data)
+    files = []
+    for token, data in class_data:
         name = f"{data['name'].replace(' ', '')}.lua"
-        body = to_lua(shape_class(data))
+        body = to_lua(shape_class(data, twins))
         text = HEADER.format(updated=data.get("updated", "?"), token=token, body=body)
         (out / name).write_text(text, encoding="utf-8", newline="\n")
         files.append(name)
-        class_data.append((token, data))
         print(f"  {name:<12} {len(text.encode('utf-8')) / 1024:7.1f} KB")
 
-    index = to_lua(item_index(class_data))
+    index = to_lua(item_index(class_data, twins))
     updated = max((d.get("updated") or "") for _, d in class_data)
     text = INDEX_HEADER.format(updated=updated, body=index)
     (out / "ItemIndex.lua").write_text(text, encoding="utf-8", newline="\n")
@@ -549,6 +767,8 @@ def main() -> int:
         encoding="utf-8", newline="\n",
     )
     print(f"wrote {len(files)} class files and Data.xml to {out}")
+    if MISSING_MATS:
+        print(f"  warning: no materials for {sorted(MISSING_MATS)}; run tools/fetch_enchant_mats.py", file=sys.stderr)
     return 0
 
 

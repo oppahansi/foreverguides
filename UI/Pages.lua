@@ -43,18 +43,48 @@ end
 -- Gear
 -- ---------------------------------------------------------------------------
 
+-- The guide's first picks for a slot; the one equipped in it is marked.
+local function PickRows(canvas, spec, gear, equippedId, indent)
+    for i = 1, math.min(ns.db.gear.picks, #gear.picks) do
+        local pick = gear.picks[i]
+        local entry = spec.itemIndex[pick.id]
+        local mark = pick.id == equippedId and (Util.Color(" " .. L["(equipped)"], Util.GREEN)) or ""
+        canvas:Row({
+            indent = indent,
+            icon = pick.icon,
+            text = ItemText(pick.id, pick.name, pick.q) .. mark,
+            right = RankTag(entry)
+                .. Util.Color(format("  EP %s  %s", Util.FormatEP(pick.ep), pick.src or ""), Util.GREY),
+            item = pick.id,
+            name = pick.name,
+            q = pick.q,
+        })
+    end
+end
+
 local function RenderGear(canvas, spec)
-    local rows, counts = ns.Gear:Evaluate(spec)
-    canvas:Heading(Util.ClassColored(spec.name) .. " - " .. L["Gear"])
+    canvas:Heading(Util.ClassColored(spec.name, spec.class) .. " - " .. L["Gear"])
     if spec.summary then
         canvas:Note(spec.summary)
     end
+    if spec.gearNote then
+        canvas:Note(spec.gearNote)
+    end
+    if not Util.IsOwnGuide(spec) then
+        canvas:Note(L["Ranks count over both slots for rings and trinkets. Shift-click an item to link it."])
+        for _, gear in ipairs(spec.gear) do
+            canvas:Heading(gear.slot)
+            PickRows(canvas, spec, gear, nil, 0)
+        end
+        return
+    end
+
+    local rows, counts = ns.Gear:Evaluate(spec)
     canvas:Text(
         format(L["GEAR_SUMMARY"], L["Equipped"], counts.bis, #rows, counts.listed, counts.offlist, counts.empty)
     )
     canvas:Note(L["Ranks count over both slots for rings and trinkets. Shift-click an item to link it."])
 
-    local shown = ns.db.gear.picks
     for _, row in ipairs(rows) do
         canvas:Heading(row.slot)
         local status = STATUS_TEXT[row.status]
@@ -73,26 +103,10 @@ local function RenderGear(canvas, spec)
             item = row.id,
         })
 
-        local gear
-        for _, g in ipairs(spec.gear) do
-            if g.slot == row.slot then
-                gear = g
+        for _, gear in ipairs(spec.gear) do
+            if gear.slot == row.slot then
+                PickRows(canvas, spec, gear, row.id, 18)
             end
-        end
-        for i = 1, math.min(shown, gear and #gear.picks or 0) do
-            local pick = gear.picks[i]
-            local entry = spec.itemIndex[pick.id]
-            local mark = pick.id == row.id and (Util.Color(" " .. L["(equipped)"], Util.GREEN)) or ""
-            canvas:Row({
-                indent = 18,
-                icon = pick.icon,
-                text = ItemText(pick.id, pick.name, pick.q) .. mark,
-                right = RankTag(entry)
-                    .. Util.Color(format("  EP %s  %s", Util.FormatEP(pick.ep), pick.src or ""), Util.GREY),
-                item = pick.id,
-                name = pick.name,
-                q = pick.q,
-            })
         end
     end
 end
@@ -101,9 +115,8 @@ end
 -- Talents
 -- ---------------------------------------------------------------------------
 
-local function TalentURL(talentString)
-    local token = ns.Data.class.token:lower()
-    return format("https://www.wowhead.com/classic/talent-calc/%s/%s", token, talentString)
+local function TalentURL(class, talentString)
+    return format("https://www.wowhead.com/classic/talent-calc/%s/%s", class.token:lower(), talentString)
 end
 
 -- Leveling order as rows: consecutive points into the same talent share one row
@@ -140,7 +153,7 @@ end
 
 local USE_LABELS = { raid = "Raid", pvp = "PvP", leveling = "Leveling" }
 
-local function RenderBuild(canvas, layout, build)
+local function RenderBuild(canvas, class, build)
     local tag = USE_LABELS[build.use]
     canvas:Heading(
         format(
@@ -151,17 +164,18 @@ local function RenderBuild(canvas, layout, build)
         )
     )
     if build.string then
-        canvas:CopyBox(TalentURL(build.string))
-        canvas:TalentTrees(layout, build.string)
+        canvas:CopyBox(TalentURL(class, build.string))
+        canvas:TalentTrees(class.talentTrees, build.string)
     end
 end
 
 local function RenderTalents(canvas, spec)
-    local layout = ns.Data.class.talentTrees
-    canvas:Heading(Util.ClassColored(spec.name) .. " - " .. L["Talents"])
+    local class = spec.class
+    local layout = class.talentTrees
+    canvas:Heading(Util.ClassColored(spec.name, spec.class) .. " - " .. L["Talents"])
     canvas:Note(L["Hover a talent for its tooltip. Copy the link to open the build in the Wowhead talent calculator."])
     -- Leveling builds also appear in every spec's list; they are shown once, in the leveling section.
-    local leveling = ns.Data.class.leveling or {}
+    local leveling = class.leveling or {}
     local levelingStrings = {}
     for _, build in ipairs(leveling) do
         if build.string then
@@ -170,7 +184,7 @@ local function RenderTalents(canvas, spec)
     end
     for _, build in ipairs(spec.talents) do
         if not (build.use == "leveling" and levelingStrings[build.string]) then
-            RenderBuild(canvas, layout, build)
+            RenderBuild(canvas, class, build)
         end
     end
 
@@ -180,7 +194,7 @@ local function RenderTalents(canvas, spec)
         for _, build in ipairs(leveling) do
             canvas:Heading(build.name)
             if build.string then
-                canvas:CopyBox(TalentURL(build.string))
+                canvas:CopyBox(TalentURL(class, build.string))
                 canvas:TalentTrees(layout, build.string)
             end
             canvas:Subheading(L["Order"], 4)
@@ -222,7 +236,7 @@ end
 
 local function RenderRotation(canvas, spec)
     local rot = spec.rotation
-    canvas:Heading(Util.ClassColored(spec.name) .. " - " .. L["Rotation"])
+    canvas:Heading(Util.ClassColored(spec.name, spec.class) .. " - " .. L["Rotation"])
     for _, line in ipairs(rot.summary) do
         canvas:Text("- " .. line, { indent = 4 })
     end
@@ -245,8 +259,36 @@ end
 -- Enchants and consumables
 -- ---------------------------------------------------------------------------
 
+local GetItemCount = (C_Item and C_Item.GetItemCount) or GetItemCount
+
+-- What an enchant takes, in two columns: "4x Large Brilliant Shard" with how many are in the bags and bank.
+local function MatRows(canvas, pick, indent)
+    if not pick.mats or #pick.mats == 0 then
+        return
+    end
+    local rows = {}
+    for _, mat in ipairs(pick.mats) do
+        local have = GetItemCount and GetItemCount(mat.id, true) or 0
+        rows[#rows + 1] = {
+            text = format("%dx %s", mat.n, mat.name),
+            right = Util.Color(
+                format("%d/%d", math.min(have, mat.n), mat.n),
+                have >= mat.n and Util.GREEN or Util.GREY
+            ),
+            item = mat.id,
+            name = mat.name,
+        }
+    end
+    canvas:RowGrid(rows, 2, indent)
+    if pick.gold then
+        canvas:Note(format(L["Plus %d gold for the quest."], pick.gold), indent)
+    end
+    canvas:Gap(4)
+end
+
 local function RenderEnchants(canvas, spec)
-    canvas:Heading(Util.ClassColored(spec.name) .. " - " .. L["Enchants"])
+    canvas:Heading(Util.ClassColored(spec.name, spec.class) .. " - " .. L["Enchants"])
+    canvas:Note(L["Materials are listed under each enchant, with how many you have in your bags and bank."])
     for _, slot in ipairs(spec.enchants) do
         canvas:Subheading(slot.slot)
         for i, pick in ipairs(slot.picks) do
@@ -261,12 +303,13 @@ local function RenderEnchants(canvas, spec)
             if pick.src then
                 canvas:Note(pick.src, 34)
             end
+            MatRows(canvas, pick, 34)
         end
     end
 end
 
 local function RenderConsumables(canvas, spec)
-    canvas:Heading(Util.ClassColored(spec.name) .. " - " .. L["Consumables"])
+    canvas:Heading(Util.ClassColored(spec.name, spec.class) .. " - " .. L["Consumables"])
 
     -- What does not stack, for the items in this spec's list.
     local all = {}
@@ -281,7 +324,7 @@ local function RenderConsumables(canvas, spec)
         for _, conflict in ipairs(conflicts) do
             canvas:Text(
                 Util.Color("- " .. conflict.rule .. ":", Util.ORANGE) .. " " .. conflict.names,
-                { font = "GameFontHighlightSmall", indent = 8, gap = 3 }
+                { font = "small", indent = 8, gap = 3 }
             )
         end
         canvas:Note(
@@ -308,6 +351,20 @@ local function RenderConsumables(canvas, spec)
             if item.note then
                 canvas:Note(item.note, 30)
             end
+            local later = item.later
+            if later then
+                canvas:Row({
+                    indent = 30,
+                    text = Util.Color(L["Later:"], Util.GREY) .. " " .. later.name,
+                    right = Util.Color(later.what or "", Util.GREY),
+                    item = later.id,
+                    icon = not later.id and false or nil,
+                    name = later.name,
+                })
+                if later.when then
+                    canvas:Note(format(L["LATER_WHEN"], later.when), 52)
+                end
+            end
         end
     end
 end
@@ -317,17 +374,20 @@ end
 -- ---------------------------------------------------------------------------
 
 local function RenderDungeons(canvas, spec)
-    local upgradesOnly = ns.db.dungeon.pageUpgradesOnly
-    canvas:Heading(Util.ClassColored(spec.name) .. " - " .. L["Dungeons"])
-    canvas:Button(upgradesOnly and L["Show all listed drops"] or L["Show upgrades only"], function()
-        ns.db.dungeon.pageUpgradesOnly = not upgradesOnly
-        ns:Fire("SETTINGS_CHANGED")
-    end, 180)
-    canvas:Note(L["Upgrade = ranks above what you have equipped in that slot."])
+    local own = Util.IsOwnGuide(spec)
+    local upgradesOnly = own and ns.db.dungeon.pageUpgradesOnly
+    canvas:Heading(Util.ClassColored(spec.name, spec.class) .. " - " .. L["Dungeons"])
+    if own then
+        canvas:Button(upgradesOnly and L["Show all listed drops"] or L["Show upgrades only"], function()
+            ns.db.dungeon.pageUpgradesOnly = not upgradesOnly
+            ns:Fire("SETTINGS_CHANGED")
+        end, 180)
+        canvas:Note(L["Upgrade = ranks above what you have equipped in that slot."])
+    end
 
     local current = ns.Dungeon:GetCurrent()
     local any = false
-    for _, dungeon in ipairs(ns.Data.class.dungeons) do
+    for _, dungeon in ipairs(spec.class.dungeons) do
         local bosses, count = ns.Dungeon:GetDrops(dungeon, spec, upgradesOnly)
         if #bosses > 0 then
             any = true
@@ -335,7 +395,7 @@ local function RenderDungeons(canvas, spec)
             if count > 0 then
                 title = title .. Util.Color(format("  (%d %s)", count, L["upgrades"]), Util.GREEN)
             end
-            if dungeon == current then
+            if current and dungeon.zone == current.zone then
                 title = title .. Util.Color("  " .. L["you are here"], Util.ADDON_COLOR)
             end
             canvas:Heading(title)
@@ -367,8 +427,8 @@ end
 -- Legacy perks
 -- ---------------------------------------------------------------------------
 
-local function RenderLegacy(canvas)
-    local legacy = ns.Data.class.legacy
+local function RenderLegacy(canvas, spec)
+    local legacy = spec.class.legacy
     canvas:Heading(L["Legacy perks"])
     if legacy.intro then
         canvas:Text(legacy.intro)

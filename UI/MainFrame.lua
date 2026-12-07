@@ -1,9 +1,11 @@
--- The main guide window: spec picker, page list on the left, page content on the right.
+-- The main guide window: side, class and spec pickers, page list on the left, page content on the right.
 local _, ns = ...
 
 local L = ns.L
 local UI = ns.UI
 local Util = ns.Util
+local Skin = ns.Skin
+local C = Skin.C
 
 local MainFrame = ns:NewModule("MainFrame")
 
@@ -21,10 +23,11 @@ function UI:RegisterPage(page)
     end)
 end
 
-local frame, sidebar, body, specButton, specMenu, current
+local frame, sidebar, body, sideButton, classButton, specButton, menu, current
+local browsed -- spec of another class or side shown in the window; nil = the player's spec
 
 local function SelectedSpec()
-    return ns.Spec:Get()
+    return browsed or ns.Spec:Get()
 end
 
 local function RenderPage(page, resetScroll)
@@ -32,11 +35,11 @@ local function RenderPage(page, resetScroll)
     if page.Build then
         if not page.panel then
             -- Custom pages scroll too, so they fit at any window scale.
-            local scroll = CreateFrame("ScrollFrame", nil, body, "UIPanelScrollFrameTemplate")
-            scroll:SetPoint("TOPLEFT", 4, -4)
-            scroll:SetPoint("BOTTOMRIGHT", -28, 4)
+            local scroll = Skin.ScrollFrame(body)
+            scroll:SetPoint("TOPLEFT", 0, 0)
+            scroll:SetPoint("BOTTOMRIGHT", -14, 0)
             local child = CreateFrame("Frame", nil, scroll)
-            child:SetSize(body:GetWidth() - 36, page.height or 600)
+            child:SetSize(body:GetWidth() - 14, page.height or 600)
             scroll:SetScrollChild(child)
             page.panel = scroll
             page.refresh = page.Build(child)
@@ -96,11 +99,7 @@ local function ShowPage(key)
     current = page
     ns.db.window.tab = page.key
     for _, button in ipairs(sidebar.buttons) do
-        if button.page == page then
-            button:LockHighlight()
-        else
-            button:UnlockHighlight()
-        end
+        button:SetSelected(button.page == page)
     end
     RenderPage(page, true)
     if page.canvas then
@@ -111,109 +110,284 @@ local function ShowPage(key)
     end
 end
 
-local function UpdateSpecButton()
-    local spec = SelectedSpec()
-    local name = spec and spec.name or "-"
-    if ns.Spec:IsAuto() then
-        name = name .. " " .. Util.Color("(" .. L["auto"] .. ")", Util.GREY)
-    end
-    specButton:SetText(name)
-    specButton:SetWidth(math.max(160, specButton:GetFontString():GetStringWidth() + 30))
+local function SetButtonText(button, text)
+    button:SetText(text)
+    button:SetWidth(math.max(90, button:GetFontString():GetStringWidth() + 30))
 end
 
-local function BuildSpecMenu()
-    specMenu = CreateFrame("Frame", nil, frame, "BackdropTemplate")
-    specMenu:SetFrameStrata("DIALOG")
-    specMenu:SetBackdrop({
-        bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
-        edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-        tile = true,
-        tileSize = 16,
-        edgeSize = 16,
-        insets = { left = 4, right = 4, top = 4, bottom = 4 },
-    })
-    specMenu:SetBackdropColor(0, 0, 0, 0.95)
-    specMenu:Hide()
-    specMenu:EnableMouse(true)
+local FACTION_NAMES = { A = "Alliance", H = "Horde" }
 
-    local entries = { { key = false, name = L["Detect from talents"] } }
-    for _, spec in ipairs(ns.Data:GetSpecs()) do
-        entries[#entries + 1] = { key = spec.key, name = spec.name }
+local function UpdatePickers()
+    local spec = SelectedSpec()
+    if not spec then
+        SetButtonText(sideButton, "-")
+        SetButtonText(classButton, "-")
+        SetButtonText(specButton, "-")
+        return
     end
-    local width = 220
+    local faction = spec.class.faction
+    SetButtonText(sideButton, Util.Color(L[FACTION_NAMES[faction]], Util.FACTION_COLORS[faction]))
+    SetButtonText(classButton, Util.ClassColored(spec.class.name, spec.class))
+    local name = spec.name
+    if not browsed and ns.Spec:IsAuto() then
+        name = name .. " " .. Util.Color("(" .. L["auto"] .. ")", Util.GREY)
+    end
+    SetButtonText(specButton, name)
+end
+
+-- Shows another class's or side's spec in the window, or the player's own (nil). Tooltips, gear check and the dungeon helper
+-- keep using the player's spec.
+local function Browse(spec)
+    browsed = spec
+    if frame and frame:IsShown() then
+        UpdatePickers()
+        if current then
+            RenderPage(current, true)
+        end
+    end
+end
+
+-- Shows a class's guide for a side; the player's own class and side shows the player's spec again.
+local function BrowseClass(token, faction, specKey)
+    local class = ns.Data:GetClass(token, faction)
+    if not class or class == ns.Data.class then
+        Browse(nil)
+        return
+    end
+    if not specKey and token == ns.Data.class.token then
+        specKey = ns.Spec:Get().key
+    end
+    Browse(class.specByKey[specKey] or class.specs[1])
+end
+
+local MENU_WIDTH, MENU_ROW = 220, 22
+
+local function CreateMenuRow(index)
+    local b = CreateFrame("Button", nil, menu)
+    b:SetSize(MENU_WIDTH - 2, MENU_ROW)
+    b:SetPoint("TOPLEFT", 1, -1 - (index - 1) * MENU_ROW)
+    Skin.Hover(b, C.accent, 0.18)
+    b.bar = b:CreateTexture(nil, "ARTWORK")
+    b.bar:SetColorTexture(unpack(C.accent))
+    b.bar:SetPoint("TOPLEFT")
+    b.bar:SetPoint("BOTTOMLEFT")
+    b.bar:SetWidth(3)
+    b.text = Skin.Text(b)
+    b.text:SetPoint("LEFT", 12, 0)
+    b:SetScript("OnClick", function(self)
+        menu:Hide()
+        self.entry.onClick()
+    end)
+    return b
+end
+
+-- Opens the menu under a button, or closes it if it is open there. entries: { { text, selected, onClick } }
+local function ToggleMenu(button, entries)
+    if not menu then
+        menu = CreateFrame("Frame", nil, frame)
+        menu:SetFrameStrata("DIALOG")
+        Skin.Fill(menu, C.side)
+        Skin.Border(menu, C.accent)
+        menu:EnableMouse(true)
+        menu:Hide()
+        menu.rows = {}
+    end
+    if menu:IsShown() and menu.owner == button then
+        menu:Hide()
+        return
+    end
+    menu.owner = button
     for i, entry in ipairs(entries) do
-        local b = CreateFrame("Button", nil, specMenu)
-        b:SetSize(width - 16, 20)
-        b:SetPoint("TOPLEFT", 8, -8 - (i - 1) * 20)
-        b:SetNormalFontObject("GameFontHighlight")
-        b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
-        b:SetText(entry.name)
-        b:GetFontString():SetJustifyH("LEFT")
-        b:GetFontString():SetPoint("LEFT", 4, 0)
-        b:SetScript("OnClick", function()
-            specMenu:Hide()
-            ns.Spec:Set(entry.key)
-        end)
+        local row = menu.rows[i] or CreateMenuRow(i)
+        menu.rows[i] = row
+        row.entry = entry
+        row.text:SetText(entry.text)
+        row.bar:SetShown(entry.selected)
+        row:Show()
     end
-    specMenu:SetSize(width, #entries * 20 + 16)
+    for i = #entries + 1, #menu.rows do
+        menu.rows[i]:Hide()
+    end
+    menu:SetSize(MENU_WIDTH, #entries * MENU_ROW + 2)
+    menu:ClearAllPoints()
+    menu:SetPoint("TOPLEFT", button, "BOTTOMLEFT", 0, -2)
+    menu:Show()
+end
+
+local function SideEntries()
+    local spec = SelectedSpec()
+    local entries = {}
+    if not spec then
+        return entries
+    end
+    for i, faction in ipairs({ "A", "H" }) do
+        entries[i] = {
+            text = Util.Color(L[FACTION_NAMES[faction]], Util.FACTION_COLORS[faction]),
+            selected = faction == spec.class.faction,
+            onClick = function()
+                BrowseClass(spec.class.token, faction, spec.key)
+            end,
+        }
+    end
+    return entries
+end
+
+local function ClassEntries()
+    local spec = SelectedSpec()
+    local entries = {}
+    if not spec then
+        return entries
+    end
+    for _, class in ipairs(ns.Data:GetClassList()) do
+        entries[#entries + 1] = {
+            text = Util.Color(class.name, class.color),
+            selected = class.token == spec.class.token,
+            onClick = function()
+                BrowseClass(class.token, spec.class.faction)
+            end,
+        }
+    end
+    return entries
+end
+
+local function SpecEntries()
+    local shown = SelectedSpec()
+    local entries = {}
+    if not browsed then
+        entries[1] = {
+            text = L["Detect from talents"],
+            selected = ns.Spec:IsAuto(),
+            onClick = function()
+                ns.Spec:Set(false)
+                UpdatePickers()
+            end,
+        }
+    end
+    for _, spec in ipairs(shown and shown.class.specs or {}) do
+        entries[#entries + 1] = {
+            text = spec.name,
+            selected = spec == shown and (browsed ~= nil or not ns.Spec:IsAuto()),
+            onClick = function()
+                if not Util.IsOwnGuide(spec) then
+                    Browse(spec)
+                    return
+                end
+                ns.Spec:Set(spec.key)
+                UpdatePickers() -- also when the detected spec is picked: only "(auto)" goes away then
+            end,
+        }
+    end
+    return entries
+end
+
+-- Sidebar entry: dim text, with an accent bar and tint while its page is shown.
+local function CreateNavButton(page)
+    local b = CreateFrame("Button", nil, sidebar)
+    b:SetHeight(30)
+    local tint = b:CreateTexture(nil, "BACKGROUND")
+    tint:SetAllPoints()
+    tint:SetColorTexture(C.accent[1], C.accent[2], C.accent[3], 0.10)
+    local bar = b:CreateTexture(nil, "ARTWORK")
+    bar:SetColorTexture(unpack(C.accent))
+    bar:SetPoint("TOPLEFT")
+    bar:SetPoint("BOTTOMLEFT")
+    bar:SetWidth(3)
+    Skin.Hover(b, C.text, 0.04)
+    local text = Skin.Text(b)
+    text:SetPoint("LEFT", 18, 0)
+    text:SetText(page.title)
+    b.page = page
+    function b:SetSelected(selected)
+        tint:SetShown(selected)
+        bar:SetShown(selected)
+        text:SetTextColor(unpack(selected and C.text or C.dim))
+    end
+    b:SetSelected(false)
+    b:SetScript("OnClick", function()
+        ShowPage(page.key)
+    end)
+    return b
 end
 
 local function Build()
-    frame = UI.CreateWindow("ForeverGuidesMainFrame", ns.title, 780, 560, "main")
+    frame = UI.CreateWindow("ForeverGuidesMainFrame", ns.title, 860, 560, "main")
     frame:SetScale(ns.db.window.scale or 1)
+    frame.header:Hide() -- the title is in the sidebar instead
 
-    local specLabel = frame:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-    specLabel:SetPoint("TOPLEFT", 16, -34)
-    specLabel:SetText(L["Spec:"])
+    sidebar = CreateFrame("Frame", nil, frame)
+    sidebar:SetPoint("TOPLEFT", 1, -1)
+    sidebar:SetPoint("BOTTOMLEFT", 1, 1)
+    sidebar:SetWidth(170)
+    Skin.Fill(sidebar, C.side)
+    local edge = sidebar:CreateTexture(nil, "BORDER")
+    edge:SetColorTexture(unpack(C.border))
+    edge:SetPoint("TOPRIGHT")
+    edge:SetPoint("BOTTOMRIGHT")
+    edge:SetWidth(1)
 
-    specButton = UI.CreateButton(frame, "", 160, function()
-        if not specMenu then
-            BuildSpecMenu()
-        end
-        specMenu:ClearAllPoints()
-        specMenu:SetPoint("TOPLEFT", specButton, "BOTTOMLEFT", 0, -2)
-        specMenu:SetShown(not specMenu:IsShown())
-    end)
-    specButton:SetPoint("LEFT", specLabel, "RIGHT", 8, 0)
-
-    local version = frame:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
-    version:SetPoint("TOPRIGHT", -16, -38)
+    local logo = sidebar:CreateTexture(nil, "ARTWORK")
+    logo:SetTexture("Interface\\Icons\\INV_Misc_Book_11")
+    logo:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+    logo:SetSize(34, 34)
+    logo:SetPoint("TOPLEFT", 14, -14)
+    local title = Skin.Text(sidebar, "heading")
+    title:SetPoint("TOPLEFT", logo, "TOPRIGHT", 8, -3)
+    title:SetText("Forever" .. Util.Color("Guides", Util.ADDON_COLOR))
+    local version = Skin.Text(sidebar, "tiny", C.dim)
+    version:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -4)
+    version:SetPoint("RIGHT", sidebar, "RIGHT", -6, 0)
+    version:SetWordWrap(false)
+    version:SetText("v" .. ns.version)
     local updated = ns.Data.class and ns.Data.class.updated
-    version:SetText("v" .. ns.version .. (updated and ("  |  " .. L["guide data"] .. " " .. updated) or ""))
+    if updated then
+        local dataText = Skin.Text(sidebar, "tiny", C.dim)
+        dataText:SetPoint("BOTTOMLEFT", 18, 14)
+        dataText:SetText(L["guide data"] .. " " .. updated)
+    end
 
-    sidebar = CreateFrame("Frame", nil, frame, "InsetFrameTemplate")
-    sidebar:SetPoint("TOPLEFT", 10, -62)
-    sidebar:SetPoint("BOTTOMLEFT", 10, 10)
-    sidebar:SetWidth(140)
     sidebar.buttons = {}
     for i, page in ipairs(pages) do
-        local b = CreateFrame("Button", nil, sidebar)
-        b:SetSize(128, 24)
-        b:SetPoint("TOPLEFT", 6, -6 - (i - 1) * 26)
-        b:SetNormalFontObject("GameFontNormal")
-        b:SetHighlightFontObject("GameFontHighlight")
-        b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
-        b:SetText(page.title)
-        b:GetFontString():SetJustifyH("LEFT")
-        b:GetFontString():SetPoint("LEFT", 8, 0)
-        b.page = page
-        b:SetScript("OnClick", function()
-            ShowPage(page.key)
-        end)
+        local b = CreateNavButton(page)
+        b:SetPoint("TOPLEFT", 0, -76 - (i - 1) * 31)
+        b:SetPoint("RIGHT", -1, 0)
         sidebar.buttons[i] = b
     end
 
-    body = CreateFrame("Frame", nil, frame, "InsetFrameTemplate")
-    body:SetPoint("TOPLEFT", sidebar, "TOPRIGHT", 6, 0)
-    body:SetPoint("BOTTOMRIGHT", -10, 10)
+    local sideLabel = Skin.Text(frame, "normal", C.dim)
+    sideLabel:SetPoint("TOPLEFT", sidebar, "TOPRIGHT", 22, -20)
+    sideLabel:SetText(L["Side:"])
+    sideButton = UI.CreateButton(frame, "", 90, function(self)
+        ToggleMenu(self, SideEntries())
+    end)
+    sideButton:SetPoint("LEFT", sideLabel, "RIGHT", 8, 0)
+
+    local classLabel = Skin.Text(frame, "normal", C.dim)
+    classLabel:SetPoint("LEFT", sideButton, "RIGHT", 14, 0)
+    classLabel:SetText(L["Class:"])
+    classButton = UI.CreateButton(frame, "", 90, function(self)
+        ToggleMenu(self, ClassEntries())
+    end)
+    classButton:SetPoint("LEFT", classLabel, "RIGHT", 8, 0)
+
+    local specLabel = Skin.Text(frame, "normal", C.dim)
+    specLabel:SetPoint("LEFT", classButton, "RIGHT", 14, 0)
+    specLabel:SetText(L["Spec:"])
+    specButton = UI.CreateButton(frame, "", 90, function(self)
+        ToggleMenu(self, SpecEntries())
+    end)
+    specButton:SetPoint("LEFT", specLabel, "RIGHT", 8, 0)
+
+    body = CreateFrame("Frame", nil, frame)
+    body:SetPoint("TOPLEFT", sidebar, "TOPRIGHT", 22, -50)
+    body:SetPoint("BOTTOMRIGHT", -12, 14)
 
     frame:SetScript("OnShow", function()
-        UpdateSpecButton()
+        UpdatePickers()
         ShowPage(ns.db.window.tab)
     end)
     frame:SetScript("OnHide", function()
-        if specMenu then
-            specMenu:Hide()
+        if menu then
+            menu:Hide()
         end
     end)
     frame:RestorePosition()
@@ -223,9 +397,9 @@ local function RefreshIfShown(message)
     if not frame or not frame:IsShown() then
         return
     end
-    UpdateSpecButton()
+    UpdatePickers()
     if current and (not current.refreshOn or current.refreshOn[message]) then
-        RenderPage(current, message == "SPEC_CHANGED")
+        RenderPage(current, message == "SPEC_CHANGED" and not browsed)
     end
 end
 
@@ -259,6 +433,11 @@ function MainFrame:Open(key)
     else
         frame:Show()
     end
+end
+
+-- Shows the player's own spec again after browsing.
+function MainFrame:ShowOwn()
+    Browse(nil)
 end
 
 function MainFrame:SetScale(scale)

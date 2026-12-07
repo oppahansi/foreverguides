@@ -3,6 +3,8 @@
 local _, ns = ...
 
 local Util = ns.Util
+local Skin = ns.Skin
+local C = Skin.C
 
 local UI = {}
 ns.UI = UI
@@ -31,10 +33,10 @@ end
 -- Frames
 -- ---------------------------------------------------------------------------
 
--- A movable window with title, close button and ESC support. Position is saved in
+-- A movable window with a title strip (frame.header, frame.title), close button and ESC support. Position is saved in
 -- ns.db.window[positionKey].
 function UI.CreateWindow(name, title, width, height, positionKey)
-    local frame = CreateFrame("Frame", name, UIParent, "BasicFrameTemplateWithInset")
+    local frame = CreateFrame("Frame", name, UIParent)
     frame:SetSize(width, height)
     frame:SetFrameStrata("HIGH")
     frame:SetToplevel(true)
@@ -44,9 +46,23 @@ function UI.CreateWindow(name, title, width, height, positionKey)
     frame:RegisterForDrag("LeftButton")
     frame:Hide()
 
-    frame.title = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    frame.title:SetPoint("TOP", 0, -5)
+    Skin.Fill(frame, C.bg)
+    Skin.Border(frame)
+
+    frame.header = CreateFrame("Frame", nil, frame)
+    frame.header:SetPoint("TOPLEFT", 1, -1)
+    frame.header:SetPoint("TOPRIGHT", -1, -1)
+    frame.header:SetHeight(32)
+    Skin.Fill(frame.header, C.side)
+    frame.title = Skin.Text(frame.header, "heading")
+    frame.title:SetPoint("LEFT", 12, 0)
     frame.title:SetText(title)
+
+    local close = UI.CreateButton(frame, "x", 22, function()
+        frame:Hide()
+    end)
+    close:SetPoint("TOPRIGHT", -6, -6)
+    close:SetFrameLevel(frame.header:GetFrameLevel() + 5)
 
     local function RestorePosition()
         frame:ClearAllPoints()
@@ -73,36 +89,63 @@ function UI.CreateWindow(name, title, width, height, positionKey)
 end
 
 function UI.CreateButton(parent, text, width, onClick)
-    local button = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+    local button = CreateFrame("Button", nil, parent)
     button:SetSize(width or 100, 22)
+    Skin.Fill(button, C.row)
+    Skin.Border(button)
+    button:SetNormalFontObject(Skin.Font("normal"))
     button:SetText(text)
+    button:SetScript("OnEnter", function(self)
+        self:SetBorderColor(C.accent)
+    end)
+    button:SetScript("OnLeave", function(self)
+        self:SetBorderColor(C.border)
+    end)
     if onClick then
         button:SetScript("OnClick", onClick)
     end
     return button
 end
 
+-- An on/off switch with a label.
 function UI.CreateCheckbox(parent, label, tooltip, get, set)
-    local check = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
-    check:SetSize(24, 24)
-    check.label = check:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-    check.label:SetPoint("LEFT", check, "RIGHT", 2, 0)
+    local check = CreateFrame("Button", nil, parent)
+    local box = CreateFrame("Frame", nil, check)
+    box:SetSize(32, 16)
+    box:SetPoint("LEFT")
+    local fill = Skin.Fill(box, C.row)
+    Skin.Border(box)
+    local knob = box:CreateTexture(nil, "ARTWORK")
+    knob:SetSize(12, 12)
+    check.label = Skin.Text(check)
+    check.label:SetPoint("LEFT", box, "RIGHT", 10, 0)
     check.label:SetText(label)
+    check:SetSize(42 + check.label:GetStringWidth(), 24)
+
+    function check:Refresh()
+        local on = get()
+        knob:ClearAllPoints()
+        knob:SetPoint(on and "RIGHT" or "LEFT", on and -2 or 2, 0)
+        knob:SetColorTexture(unpack(on and C.onAccent or C.dim))
+        fill:SetColorTexture(unpack(on and C.accent or C.row))
+    end
     check:SetScript("OnClick", function(self)
-        set(self:GetChecked() and true or false)
+        set(not get())
+        self:Refresh()
     end)
-    if tooltip then
-        check:SetScript("OnEnter", function(self)
+    check:SetScript("OnEnter", function(self)
+        box:SetBorderColor(C.accent)
+        if tooltip then
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
             GameTooltip:SetText(label, 1, 1, 1)
             GameTooltip:AddLine(tooltip, nil, nil, nil, true)
             GameTooltip:Show()
-        end)
-        check:SetScript("OnLeave", GameTooltip_Hide)
-    end
-    function check:Refresh()
-        self:SetChecked(get())
-    end
+        end
+    end)
+    check:SetScript("OnLeave", function()
+        box:SetBorderColor(C.border)
+        GameTooltip_Hide()
+    end)
     return check
 end
 
@@ -110,10 +153,11 @@ end
 function UI.CreateStepper(parent, label, minValue, maxValue, step, get, set, fmt)
     local frame = CreateFrame("Frame", nil, parent)
     frame:SetSize(300, 24)
-    local text = frame:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    local text = Skin.Text(frame)
     text:SetPoint("LEFT")
     text:SetText(label)
-    local value = frame:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    local value = Skin.Text(frame, "normal", C.accent)
+    value:SetJustifyH("CENTER")
     local minus = UI.CreateButton(frame, "-", 24)
     local plus = UI.CreateButton(frame, "+", 24)
     minus:SetPoint("LEFT", text, "RIGHT", 10, 0)
@@ -201,30 +245,38 @@ local creators = {
         row:SetHeight(ROW_HEIGHT)
         row.icon = row:CreateTexture(nil, "ARTWORK")
         row.icon:SetSize(ICON_SIZE, ICON_SIZE)
-        row.icon:SetPoint("LEFT", 0, 0)
-        row.right = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-        row.right:SetPoint("RIGHT", -2, 0)
+        row.icon:SetPoint("LEFT", 2, 0)
+        row.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+        Skin.Fill(row, C.row)
+        row.right = Skin.Text(row, "small")
+        row.right:SetPoint("RIGHT", -6, 0)
         row.right:SetJustifyH("RIGHT")
-        row.label = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+        row.label = Skin.Text(row)
         row.label:SetPoint("LEFT", row.icon, "RIGHT", 4, 0)
         row.label:SetPoint("RIGHT", row.right, "LEFT", -6, 0)
         row.label:SetJustifyH("LEFT")
         row.label:SetWordWrap(false)
-        local hl = row:CreateTexture(nil, "HIGHLIGHT")
-        hl:SetAllPoints()
-        hl:SetColorTexture(1, 1, 1, 0.08)
+        Skin.Hover(row, C.accent, 0.12)
         row:SetScript("OnEnter", RowOnEnter)
         row:SetScript("OnLeave", GameTooltip_Hide)
         row:SetScript("OnClick", RowOnClick)
         return row
     end,
     edit = function(content)
-        local box = CreateFrame("EditBox", nil, content, "InputBoxTemplate")
+        local box = CreateFrame("EditBox", nil, content)
         box:SetHeight(20)
         box:SetAutoFocus(false)
-        box:SetFontObject("GameFontHighlightSmall")
+        box:SetFontObject(Skin.Font("small"))
+        box:SetTextInsets(7, 7, 0, 0)
+        Skin.Fill(box, C.input)
+        Skin.Border(box)
         box:SetScript("OnEditFocusGained", function(self)
+            self:SetBorderColor(C.accent)
             self:HighlightText()
+        end)
+        box:SetScript("OnEditFocusLost", function(self)
+            self:SetBorderColor(C.border)
+            self:HighlightText(0, 0)
         end)
         box:SetScript("OnEscapePressed", box.ClearFocus)
         box:SetScript("OnEnterPressed", box.ClearFocus)
@@ -237,7 +289,13 @@ local creators = {
         return box
     end,
     button = function(content)
-        return CreateFrame("Button", nil, content, "UIPanelButtonTemplate")
+        return UI.CreateButton(content, "")
+    end,
+    bar = function(content) -- accent bar left of a heading
+        local bar = content:CreateTexture(nil, "ARTWORK")
+        bar:SetColorTexture(unpack(C.accent))
+        bar:SetSize(3, 14)
+        return bar
     end,
 }
 
@@ -249,9 +307,9 @@ function UI.RegisterWidget(kind, create)
 end
 
 function UI.CreateCanvas(parent)
-    local scroll = CreateFrame("ScrollFrame", nil, parent, "UIPanelScrollFrameTemplate")
-    scroll:SetPoint("TOPLEFT", 6, -6)
-    scroll:SetPoint("BOTTOMRIGHT", -28, 6)
+    local scroll = Skin.ScrollFrame(parent)
+    scroll:SetPoint("TOPLEFT", 0, 0)
+    scroll:SetPoint("BOTTOMRIGHT", -14, 0)
     local content = CreateFrame("Frame", nil, scroll)
     content:SetSize(1, 1)
     scroll:SetScrollChild(content)
@@ -315,13 +373,13 @@ function Canvas:Gap(px)
     self.y = self.y + (px or 8)
 end
 
--- opts: font, color {r,g,b}, indent, gap
+-- opts: font (a Skin.Font size), color {r,g,b}, indent, gap
 function Canvas:Text(text, opts)
     opts = opts or {}
     local indent = opts.indent or 0
     local fs = self:Acquire("text")
-    fs:SetFontObject(opts.font or "GameFontHighlight")
-    fs:SetTextColor(unpack(opts.color or { 1, 1, 1 }))
+    fs:SetFontObject(Skin.Font(opts.font or "normal"))
+    fs:SetTextColor(unpack(opts.color or C.text))
     fs:SetPoint("TOPLEFT", self.content, "TOPLEFT", indent, -self.y)
     fs:SetWidth(self:Width() - indent - 4)
     fs:SetText(text or "")
@@ -329,19 +387,22 @@ function Canvas:Text(text, opts)
     return fs
 end
 
+-- The first heading of a page is its title; later ones get an accent bar.
 function Canvas:Heading(text)
-    if self.y > 0 then
-        self:Gap(8)
+    if self.y == 0 then
+        return self:Text(text, { font = "title", gap = 8 })
     end
-    return self:Text(text, { font = "GameFontNormalLarge", color = { 1, 0.82, 0 }, gap = 6 })
+    self:Gap(8)
+    self:Acquire("bar"):SetPoint("TOPLEFT", self.content, "TOPLEFT", 0, -self.y)
+    return self:Text(text, { font = "heading", indent = 11, gap = 6 })
 end
 
 function Canvas:Subheading(text, indent)
-    return self:Text(text, { font = "GameFontNormal", color = { 1, 0.82, 0 }, indent = indent, gap = 3 })
+    return self:Text(text, { color = C.accent, indent = indent, gap = 3 })
 end
 
 function Canvas:Note(text, indent)
-    return self:Text(text, { font = "GameFontHighlightSmall", color = { 0.65, 0.65, 0.65 }, indent = indent })
+    return self:Text(text, { font = "small", color = C.dim, indent = indent })
 end
 
 -- info: { icon, text, right, indent, item = id | spell = id | tip = text, name, q, onClick }
@@ -389,8 +450,8 @@ function Canvas:CopyBox(value, indent)
     indent = indent or 0
     local box = self:Acquire("edit")
     box.value = value
-    box:SetPoint("TOPLEFT", self.content, "TOPLEFT", indent + 6, -self.y)
-    box:SetWidth(self:Width() - indent - 16)
+    box:SetPoint("TOPLEFT", self.content, "TOPLEFT", indent, -self.y)
+    box:SetWidth(self:Width() - indent - 4)
     box:SetText(value)
     box:SetCursorPosition(0)
     self.y = self.y + 24

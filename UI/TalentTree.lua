@@ -4,6 +4,7 @@ local _, ns = ...
 
 local UI = ns.UI
 local Util = ns.Util
+local Skin = ns.Skin
 
 local ROWS = 7
 local COLS = 4
@@ -41,7 +42,7 @@ local function CreateTalentButton(parent)
     button.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
     button.badge = button:CreateTexture(nil, "OVERLAY")
     button.badge:SetColorTexture(0, 0, 0, 0.8)
-    button.rankText = button:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    button.rankText = Skin.Text(button, "tiny")
     button.rankText:SetPoint("BOTTOMRIGHT", 3, -3)
     button.badge:SetPoint("TOPLEFT", button.rankText, "TOPLEFT", -2, 1)
     button.badge:SetPoint("BOTTOMRIGHT", button.rankText, "BOTTOMRIGHT", 2, -1)
@@ -57,8 +58,9 @@ local function CreateTree(parent)
     local tree = CreateFrame("Frame", nil, parent)
     tree.bg = tree:CreateTexture(nil, "BACKGROUND", nil, -2)
     tree.bg:SetAllPoints()
-    tree.bg:SetColorTexture(0, 0, 0, 0.35)
-    tree.title = tree:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    tree.bg:SetColorTexture(unpack(Skin.C.panel))
+    Skin.Border(tree)
+    tree.title = Skin.Text(tree)
     tree.title:SetPoint("TOP", 0, -4)
     tree.buttons, tree.lines = {}, {}
     return tree

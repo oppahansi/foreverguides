@@ -13,6 +13,8 @@ A World of Warcraft addon for **WoW Forever** that brings the
 A minimap button (left-click: guide, right-click: options) can be hidden in the options.
 
 Your spec is detected from your talent points. Pick another one in the window or with `/fg spec <key>`.
+Your side (Alliance or Horde) and class are detected too. The side and class menus in the window open any other guide;
+tooltips, gear check and the dungeon helper keep using your own.
 
 ## Commands
 
@@ -53,6 +55,7 @@ WoW Forever runs on client 1.60.x (`## Interface: 16001`). The addon uses the mo
 | `Locales/` | Strings (English; keys are the English text) |
 | `Data/` | **Generated** guide data, one file per class. Do not edit by hand. |
 | `tools/export_data.py` | Turns the guide site's `site/data/*.json` into `Data/*.lua` |
+| `tools/fetch_enchant_mats.py` | Fetches each enchant's materials from Wowhead into `tools/enchant_mats.json` |
 
 ## Updating the guide data
 
@@ -62,7 +65,14 @@ When the guides are rebuilt, regenerate the Lua data from the site's JSON (Pytho
 python tools/export_data.py <path-to-wowforeverguides>/data
 ```
 
-Only the player's class is built at login. The other classes' loaders are dropped, so their tables are never created.
+When the guide's enchants change, fetch their materials first (needs internet; the exporter warns about enchants it
+has none for):
+
+```sh
+python tools/fetch_enchant_mats.py <path-to-wowforeverguides>/data
+```
+
+Only the player's class is built at login. The other classes are built when they are first browsed.
 New guide dungeons need their instance id (8th return of `GetInstanceInfo()`) in `INSTANCE_IDS` in the exporter; until
 then they are matched by name.
 

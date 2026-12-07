@@ -259,13 +259,13 @@ local function IsEquippedIn(group, itemId)
 end
 
 -- Whether a listed item ranks above what is equipped in its slot group.
--- Returns isUpgrade, entry (nil if the item is not listed for the spec).
+-- Returns isUpgrade (never for another class's or side's guide), entry (nil if the item is not listed for the spec).
 function Gear:IsUpgrade(spec, itemId)
     local entry = spec.itemIndex[itemId]
     if not entry then
         return false, nil
     end
-    if IsEquippedIn(entry.group, itemId) then
+    if not ns.Util.IsOwnGuide(spec) or IsEquippedIn(entry.group, itemId) then
         return false, entry
     end
     return entry.rank < WorstEquippedRank(spec, entry.group), entry

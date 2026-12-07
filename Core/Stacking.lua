@@ -76,16 +76,42 @@ local GROUPS = {
     weapon = {
         tag = "Weapon",
         rule = "One stone, oil, poison or firestone per weapon (a new one replaces it)",
-        ids = { 3241, 3824, 8928, 8985, 12404, 12643, 13701, 18262, 20748, 20749, 20750, 20844, 277502 },
+        ids = {
+            3241,
+            3824,
+            8928,
+            8985,
+            12404,
+            12643,
+            13701,
+            18262,
+            20744,
+            20745,
+            20746,
+            20747,
+            20748,
+            20749,
+            20750,
+            20844,
+            277502,
+        },
     },
     quiver = {
         tag = "Quiver",
-        rule = "Only one quiver",
-        ids = { 2662, 7371 },
+        rule = "Only one quiver or ammo pouch",
+        -- Ribbly's Quiver/Bandolier, Heavy Quiver, Quickdraw Quiver, Thick Leather Ammo Pouch,
+        -- Harpy Hide Quiver, Gnoll Skin Bandolier
+        ids = { 2662, 2663, 7371, 8217, 8218, 19319, 19320 },
+    },
+    ammo = {
+        tag = "Ammo",
+        rule = "One kind of ammo at a time: arrows for a bow or crossbow, bullets for a gun",
+        -- Doomshot, Miniature Cannon Balls, Thorium Headed Arrow, Thorium Shells
+        ids = { 12654, 13377, 18042, 15997 },
     },
 }
 
-local GROUP_ORDER = { "blasted", "food", "drink", "potion", "rune", "weapon", "quiver" }
+local GROUP_ORDER = { "blasted", "food", "drink", "potion", "rune", "weapon", "quiver", "ammo" }
 
 local groupOf = {}
 for key, group in pairs(GROUPS) do

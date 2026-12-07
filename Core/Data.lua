@@ -1,13 +1,20 @@
 -- Guide data registry and lookup indexes.
 --
 -- Data/<Class>.lua files register a loader per class. On login only the player's class is built;
--- the other loaders are dropped so their tables are never created.
+-- the others are built when they are first browsed in the guide window.
+--
+-- A loader returns the guide for both sides: entries with fac = "A" or "H" belong to one side, and a text
+-- { A = ..., H = ... } differs per side. GetClass resolves that for one side, so the rest of the addon
+-- only sees what the side can use.
 local _, ns = ...
 
 local Data = {}
 ns.Data = Data
 
 local loaders = {}
+local classes = {} -- [token .. side] = built class
+
+Data.faction = "A" -- the player's side: "A" or "H"
 
 -- Guide slot name -> slot group. Paired slots share one group so either ring or trinket slot can
 -- hold either pick.
@@ -56,9 +63,13 @@ local function BuildSpecIndex(spec)
                 spec.groups[#spec.groups + 1] = group
             end
             group.slots[#group.slots + 1] = gear.slot
-            local first = gear.picks[1]
-            if first then
-                group.bis[first.id] = true
+            -- Paired slots: the first pick the other slot does not already have; it leads the slot's list.
+            for i, pick in ipairs(gear.picks) do
+                if not group.bis[pick.id] then
+                    group.bis[pick.id] = true
+                    table.insert(gear.picks, 1, tremove(gear.picks, i))
+                    break
+                end
             end
         end
     end
@@ -105,20 +116,98 @@ local function BuildDungeonIndex(class)
     end
 end
 
-function Data:Load(token)
+-- Keeps the entries of a list that a side can use.
+local function ForSide(list, faction)
+    local out = {}
+    for _, entry in ipairs(list) do
+        if not entry.fac or entry.fac == faction then
+            out[#out + 1] = entry
+        end
+    end
+    return out
+end
+
+local function SideText(text, faction)
+    if type(text) == "table" then
+        return text[faction]
+    end
+    return text
+end
+
+local function SideSteps(steps, faction)
+    local out = {}
+    for _, step in ipairs(ForSide(steps, faction)) do
+        if step.steps then
+            step.steps = SideSteps(step.steps, faction)
+        end
+        if not step.steps or #step.steps > 0 then -- a group left without steps goes too
+            out[#out + 1] = step
+        end
+    end
+    return out
+end
+
+-- Reduces a freshly loaded class to what one side can use.
+local function ResolveSide(class, faction)
+    for _, spec in ipairs(class.specs) do
+        -- A side's own set replaces the gear when the best set needs an item only the other side can get.
+        local own = spec.byFaction and spec.byFaction[faction]
+        if own then
+            spec.gear, spec.gearNote = own.gear, own.note
+        end
+        spec.byFaction = nil
+        for _, gear in ipairs(spec.gear) do
+            gear.picks = ForSide(gear.picks, faction)
+            for _, pick in ipairs(gear.picks) do
+                pick.src = SideText(pick.src, faction)
+            end
+        end
+        for _, slot in ipairs(spec.enchants) do
+            for _, pick in ipairs(slot.picks) do
+                pick.src = SideText(pick.src, faction)
+            end
+        end
+        local rotation = spec.rotation
+        for i, line in ipairs(rotation.summary) do
+            rotation.summary[i] = SideText(line, faction)
+        end
+        rotation.prepull = SideSteps(rotation.prepull, faction)
+        rotation.priority = SideSteps(rotation.priority, faction)
+    end
+    for _, dungeon in ipairs(class.dungeons) do
+        local bosses = {}
+        for _, boss in ipairs(ForSide(dungeon.bosses, faction)) do
+            boss.items = ForSide(boss.items, faction)
+            if #boss.items > 0 then
+                bosses[#bosses + 1] = boss
+            end
+        end
+        dungeon.bosses = bosses
+    end
+end
+
+-- Guide data of a class for a side ("A" or "H", default the player's), built on first use; nil if there is none.
+function Data:GetClass(token, faction)
+    faction = faction or self.faction
+    local key = token .. faction
+    if classes[key] then
+        return classes[key]
+    end
     local loader = loaders[token]
-    wipe(loaders)
     if not loader then
-        return
+        return nil
     end
 
     local class = loader()
     class.token = token
+    class.faction = faction
+    ResolveSide(class, faction)
     class.specByKey = {}
     class.itemSpecs = {}
 
     for _, spec in ipairs(class.specs) do
         class.specByKey[spec.key] = spec
+        spec.class = class
         BuildSpecIndex(spec)
         for itemId, entry in pairs(spec.itemIndex) do
             local list = class.itemSpecs[itemId]
@@ -131,11 +220,18 @@ function Data:Load(token)
     end
     BuildDungeonIndex(class)
 
-    self.class = class
+    classes[key] = class
+    return class
+end
+
+-- Builds the player's class for the player's side.
+function Data:Load(token, faction)
+    self.faction = faction
+    self.class = self:GetClass(token)
 end
 
 -- ---------------------------------------------------------------------------
--- Cross-class item ranks (Data/ItemIndex.lua), built on first use.
+-- Class list and cross-class item ranks (Data/ItemIndex.lua), built on first use.
 -- ---------------------------------------------------------------------------
 
 local indexLoader, itemIndex
@@ -145,21 +241,38 @@ function Data:RegisterItemIndex(loader)
     indexLoader = loader
 end
 
+local function Index()
+    if not itemIndex and indexLoader then
+        itemIndex = indexLoader()
+        indexLoader = nil
+    end
+    return itemIndex
+end
+
+-- Every class with guide data, by name: { { token, name, color } }. Does not build the classes.
+function Data:GetClassList()
+    local list = {}
+    local index = Index()
+    for token, class in pairs(index and index.classes or {}) do
+        list[#list + 1] = { token = token, name = class.name, color = class.color }
+    end
+    table.sort(list, function(a, b)
+        return a.name < b.name
+    end)
+    return list
+end
+
 -- Ranks of an item for every class except the player's:
 -- { { token, name, color, specs = { { name, rank, bis } } } } in class order, or nil.
 function Data:GetOtherClassRanks(itemId)
-    if not itemIndex then
-        if not indexLoader then
-            return nil
-        end
-        itemIndex = indexLoader()
-        indexLoader = nil
+    if not Index() then
+        return nil
     end
     local cached = parsed[itemId]
     if cached ~= nil then
         return cached or nil
     end
-    local encoded = itemIndex.items[itemId]
+    local encoded = itemIndex.items[self.faction][itemId]
     local result = false
     if encoded then
         local own = self.class and self.class.token

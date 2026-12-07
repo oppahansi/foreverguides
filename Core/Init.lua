@@ -200,7 +200,8 @@ end)
 
 ns:RegisterEvent("PLAYER_LOGIN", function()
     local _, classToken = UnitClass("player")
-    ns.Data:Load(classToken)
+    local faction = UnitFactionGroup("player") == "Horde" and "H" or "A"
+    ns.Data:Load(classToken, faction)
     for _, module in ipairs(modules) do
         if module.OnEnable then
             SafeCall(module.OnEnable, module)

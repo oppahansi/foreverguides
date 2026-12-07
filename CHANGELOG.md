@@ -17,6 +17,8 @@ First version.
   by rank with short names ("BiS Combat SS, Mutilate  ·  #2 Hemo").
 - Minimap button (LibDBIcon) with the Equipment Manager icon: left-click opens the guide, right-click the options.
   Can be hidden in the options.
+- Enchants page: each enchant lists its materials (or the arcanum quest's turn-in items and gold), with how many you
+  have in your bags and bank. Hover a material for its tooltip, shift-click to link it.
 - Window scale (0.5 to 2) applies to the dungeon upgrade window too; the options page scrolls.
 - Talents page draws real talent trees (icons at their row and column, rank badges, greyed untaken talents,
   prerequisite lines) for every guide build and leveling build.
@@ -24,5 +26,20 @@ First version.
 - Consumables page: a "What does not stack" summary for your spec's list (flask vs. elixirs, elixirs sharing a stat,
   Blasted Lands buffs, Well Fed food, shared potion and rune cooldowns, one enhancement per weapon, one quiver) and a
   tag on every item that falls under one of those rules.
+- Flat dark skin for the guide window, dungeon window and options, matching VG Loot and VG Consumables.
+- Browse every class in the guide window: a class menu next to the spec menu. Tooltips, gear check and the dungeon
+  helper keep using your own spec.
+- Alliance and Horde: the guide follows your side automatically, with a side menu in the window to look at the other one.
+  Gear ranks, item sources, dungeon quest rewards, racial rotation steps and tooltip ranks only show what that side can use.
+- Weapon oils and stones you can get now are listed for every class, with the Brilliant oils and Elemental Sharpening
+  Stone shown under them as later upgrades ("Later: ..., not out yet in WoW Forever").
 - Spec detection from your talent points (trait API), with a manual choice per character.
-- Guide data from the WoW Forever guides of 2026-11-30.
+- Guide data from the site updates of 2026-12-02 and 2026-12-03: hit caps less the hit from talents, re-ranked gear picks, and a
+  side's own gear set (with a note on the Gear page) for Feral Bear, T0.5 Hunter, Prot Paladin and Fury DW where the
+  best set needs an item only the other faction can get. Dungeon drops only one faction can get are hidden for the
+  other side.
+- Guide data from the site updates of 2026-12-05 and 2026-12-07: separate dungeon and raid lists for Feral Bear,
+  Prot Paladin and Prot Warrior (the raid list aims for 440 defense; short names "Bear Raid" and "Prot Raid"),
+  the WoW Forever enchanting relics re-ranked by sim results, and a "Quiver and ammo" group for hunters.
+- Consumables page: "Only one quiver or ammo pouch" now knows the Alterac Valley and crafted quivers, and a new
+  rule flags that only one kind of ammo works at a time.
