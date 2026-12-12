@@ -460,4 +460,13 @@ function MainFrame:OnEnable()
     ns:On("SETTINGS_CHANGED", function()
         RefreshIfShown("SETTINGS_CHANGED")
     end)
+    -- The classes were rebuilt with the other gear lists. The player's spec is redrawn on SPEC_CHANGED;
+    -- a browsed spec is looked up again in its rebuilt class.
+    ns:On("PHASE_CHANGED", function()
+        if browsed then
+            BrowseClass(browsed.class.token, browsed.class.faction, browsed.key)
+        else
+            RefreshIfShown("PHASE_CHANGED")
+        end
+    end)
 end

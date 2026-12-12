@@ -34,6 +34,7 @@ local DEFAULTS = {
         },
         gear = {
             picks = 3, -- alternatives shown per slot in the gear page
+            phase = "pre", -- gear lists: "pre" (pre-raid) or "raid"
         },
         minimap = {
             hide = false, -- LibDBIcon reads and writes this table (hide, minimapPos)
@@ -78,6 +79,7 @@ end
 function ns:ResetSettings()
     wipe(ForeverGuidesDB)
     CopyDefaults(DEFAULTS.global, ForeverGuidesDB)
+    self.Data:SetPhase(ForeverGuidesDB.gear.phase)
     self:Fire("SETTINGS_CHANGED")
 end
 
@@ -201,7 +203,7 @@ end)
 ns:RegisterEvent("PLAYER_LOGIN", function()
     local _, classToken = UnitClass("player")
     local faction = UnitFactionGroup("player") == "Horde" and "H" or "A"
-    ns.Data:Load(classToken, faction)
+    ns.Data:Load(classToken, faction, ns.db.gear.phase)
     for _, module in ipairs(modules) do
         if module.OnEnable then
             SafeCall(module.OnEnable, module)

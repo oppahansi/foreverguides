@@ -7,6 +7,8 @@ A World of Warcraft addon for **WoW Forever** that brings the
 - **Tooltips:** "BiS Head", "#3 Rings", the item's EP and an *Upgrade* marker on every item tooltip, plus an estimated EP
   (`~`) for items the guide does not list. Optionally the ranks for your other specs and for other classes.
 - **Dungeon helper:** when you enter a guide dungeon, the bosses that drop upgrades for you, in chat and in a small window.
+- **Pre-raid and raid lists:** switch every gear list to the raid list (Hyjal Summit, The Barrow Deeps, Onyxia's Lair
+  loot) on the Gear page, in the options or with `/fg raid`; the dungeon helper then covers those raids too.
 - **Guide window:** gear, talents (with Wowhead talent calculator links), leveling talent orders, rotation priority,
   enchants, consumables, dungeon drops and Legacy perk builds.
 
@@ -24,6 +26,7 @@ tooltips, gear check and the dungeon helper keep using your own.
 | `/fg options` | Settings (also under Game Menu > Options > AddOns) |
 | `/fg gear`, `talents`, `rotation`, `enchants`, `consumables`, `dungeons`, `legacy` | Open that page |
 | `/fg spec <key>` / `/fg spec auto` | Choose a spec, or go back to detecting it from talents |
+| `/fg raid` / `/fg preraid` | Use the raid or the pre-raid gear lists |
 | `/fg check` | Print a gear summary and the BiS item for every slot that is not BiS |
 | `/fg dungeon` | List the upgrades in the dungeon you are in |
 | `/fg ep <item link>` | Show how the EP estimate for an item is made, next to the guide's value |

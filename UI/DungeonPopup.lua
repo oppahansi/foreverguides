@@ -34,7 +34,7 @@ function DungeonPopup:Show(dungeon, spec, bosses)
     frame.title:SetText(dungeon.zone)
     frame:Show()
     canvas:Reset()
-    canvas:Text(Util.ClassColored(spec.name) .. ": " .. L["upgrades here"], { gap = 6 })
+    canvas:Text(Util.ClassColored(Util.ListName(spec)) .. ": " .. L["upgrades here"], { gap = 6 })
     for _, boss in ipairs(bosses) do
         canvas:Subheading(boss.boss)
         for _, drop in ipairs(boss.items) do

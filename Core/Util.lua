@@ -68,6 +68,14 @@ function Util.ClassColored(text, class)
     return Util.Color(text, class and Util.HexToARGB(class.color) or Util.WHITE)
 end
 
+-- "Fury (raid list)" while the raid lists are shown and the spec has one; plain otherwise.
+function Util.ListName(spec)
+    if spec.raidList then
+        return spec.name .. " " .. Util.Color("(" .. ns.L["raid list"] .. ")", Util.GREY)
+    end
+    return spec.name
+end
+
 -- Whether a spec belongs to the player's class and side. Other guides can be browsed, but the player's gear and
 -- upgrades are not compared with them.
 function Util.IsOwnGuide(spec)

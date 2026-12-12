@@ -41,5 +41,14 @@ First version.
 - Guide data from the site updates of 2026-12-05 and 2026-12-07: separate dungeon and raid lists for Feral Bear,
   Prot Paladin and Prot Warrior (the raid list aims for 440 defense; short names "Bear Raid" and "Prot Raid"),
   the WoW Forever enchanting relics re-ranked by sim results, and a "Quiver and ammo" group for hunters.
+- Raid gear lists (site update of 2026-12-12): a Pre-raid / Raid switch on the Gear and Dungeons pages, in the
+  options and with `/fg raid` / `/fg preraid`. The raid lists allow Hyjal Summit, The Barrow Deeps and Onyxia's Lair
+  loot, Watchers rings and crafts that need Hyjal materials; the gear check, tooltips (marked "raid list"), the
+  other-class ranks and the dungeon helper all follow the switch. Specs without a raid list (Feral Bear, Prot
+  dungeon lists, T0.5 Hunter) keep their pre-raid list and point to their raid spec.
+- With the raid lists chosen, the dungeon helper and the Dungeons page also cover Hyjal Summit, The Barrow Deeps and
+  Onyxia's Lair, by boss as the raid lists name them (tier tokens under the boss that drops them).
+- Guide data from the same update: re-ranked pre-raid picks and new weights for several specs, Scarlet Monastery and
+  Uldaman drops, and refreshed enchant materials from Wowhead.
 - Consumables page: "Only one quiver or ammo pouch" now knows the Alterac Valley and crafted quivers, and a new
   rule flags that only one kind of ammo works at a time.

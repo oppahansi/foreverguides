@@ -122,6 +122,11 @@ function Spec:OnEnable()
         return
     end
     Update()
+    -- The class was rebuilt with the other gear lists: pick the same spec from the new tables.
+    ns:On("PHASE_CHANGED", function()
+        current = nil
+        Update()
+    end)
     local onTalents = ns.Util.Debounce(0.5, Update)
     ns:RegisterEvent("CHARACTER_POINTS_CHANGED", onTalents)
     ns:RegisterEvent("PLAYER_TALENT_UPDATE", onTalents)

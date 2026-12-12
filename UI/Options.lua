@@ -67,6 +67,17 @@ local function BuildControls(parent)
     )
 
     y = y - 8
+    Header(L["Gear lists"])
+    local raid = UI.CreateCheckbox(parent, L["Use the raid gear lists"], L["RAID_LISTS_TIP"], function()
+        return ns.Data.phase == "raid"
+    end, function(value)
+        ns.Data:SetPhase(value and "raid" or "pre")
+    end)
+    raid:SetPoint("TOPLEFT", 20, y)
+    controls[#controls + 1] = raid
+    y = y - 26
+
+    y = y - 8
     Header(L["Dungeons"])
     Check("dungeon", "chat", L["List upgrades in chat when you enter a dungeon"])
     Check("dungeon", "popup", L["Show the upgrade window when you enter a dungeon"])
@@ -122,7 +133,7 @@ local function BuildControls(parent)
     return Refresh
 end
 
-UI:RegisterPage({ key = "options", title = L["Options"], order = 100, height = 620, Build = BuildControls })
+UI:RegisterPage({ key = "options", title = L["Options"], order = 100, height = 680, Build = BuildControls })
 
 local category
 

@@ -32,6 +32,10 @@ INSTANCE_IDS = {
     "Stratholme": 329,
     "Maraudon": 349,
     "Dire Maul": 429,
+    "Scarlet Monastery": 189,
+    "Uldaman": 70,
+    "Razorfen Downs": 129,
+    "Onyxia's Lair": 249,
     "Blackmaw Hold": 2974,
     "Alcaz Prison": 2994,
     "The Shaper's Terrace": 3001,
@@ -232,10 +236,19 @@ def twin_key(slot, p):
 
 
 def all_gear(spec):
-    """A spec's gear lists: the main one and each side's own set, if it has one."""
+    """A spec's gear lists: the main one, each side's own set and the raid list, where it has them."""
     yield spec.get("gear") or []
     for view in (spec.get("byFaction") or {}).values():
         yield view.get("gear") or []
+    if spec.get("raid"):
+        yield spec["raid"].get("gear") or []
+
+
+def raid_spec_key(spec, specs):
+    """For a spec without a raid list: the spec that holds its raid list (bear -> bearraid), as the site links it."""
+    if spec.get("raid"):
+        return None
+    return next((s["key"] for s in specs if s.get("raid") and s["key"].startswith(spec["key"])), None)
 
 
 def find_twins(class_data):
@@ -553,7 +566,7 @@ def enchant_mats(p):
     return out
 
 
-def shape_spec(s, class_key, twins):
+def shape_spec(s, class_key, twins, specs):
     talents = s.get("talents") or []
     detect = next((t for t in talents if t.get("use") == "raid"), talents[0] if talents else None)
     rot = s.get("rotation") or {}
@@ -571,6 +584,10 @@ def shape_spec(s, class_key, twins):
         # A side's own set, where the best set needs an item only the other side can get.
         "byFaction": {side: {"note": v.get("note"), "ep": v.get("ep"), "gear": shape_gear(v.get("gear") or [], twins)}
                       for side, v in (s.get("byFaction") or {}).items()} or None,
+        # The raid list (Hyjal Summit, The Barrow Deeps, Onyxia's Lair loot), shown instead when the Raid list is chosen.
+        "raid": {"ep": s["raid"].get("ep"), "note": " ".join(s["raid"].get("gear_notes") or []) or None,
+                 "gear": shape_gear(s["raid"].get("gear") or [], twins)} if s.get("raid") else None,
+        "raidSpec": raid_spec_key(s, specs),
         "enchants": [
             {
                 "slot": e["slot"],
@@ -609,10 +626,58 @@ def shape_spec(s, class_key, twins):
     }
 
 
+# Raid sources -> (zone, boss). "Hyjal Summit or The Barrow Deeps (boss not listed yet)" names no one place and is left out.
+RAID_SOURCES = (
+    (re.compile(r"^Raid: (?P<zone>[^:(]+?): (?P<boss>.+)$"), None),
+    (re.compile(r"^Raid: (?P<zone>Onyxia's Lair)$"), "Onyxia"),
+    (re.compile(r"^Raid: (?P<zone>[^:(]+?) \(boss not listed yet\)$"), "Boss not listed yet"),
+    (re.compile(r"^Tier token \((?P<part>[^)]+)\) from (?P<boss>[^,]+), (?P<zone>[^;]+);"), None),
+)
+MISSING_RAID_IDS: set[str] = set()
+
+
+def raid_source(text):
+    for pattern, boss in RAID_SOURCES:
+        m = pattern.match(text)
+        if m and " or " not in m.group("zone"):
+            boss = boss or m.group("boss")
+            return m.group("zone"), boss[:1].upper() + boss[1:]  # "trash" -> "Trash"
+    return None
+
+
+def raid_zones(d):
+    """Raids in the same shape as the dungeons: every boss and the items its raid lists name, so the dungeon helper
+    and the Dungeons page also work in raids. The raid lists are the only source; ranks come from the addon."""
+    zones = {}
+    for spec in d["specs"]:
+        for g in (spec.get("raid") or {}).get("gear") or []:
+            slot = re.sub(r" [12]$", "", g["slot"])
+            for p in g["picks"]:
+                for src in p.get("src") or []:
+                    where = raid_source(src["t"])
+                    if not where:
+                        continue
+                    items = zones.setdefault(where[0], {}).setdefault(where[1], {})
+                    items.setdefault(p["id"], {"id": p["id"], "name": p["name"], "q": p.get("q"), "slot": slot,
+                                               "fac": pick_side(p), "for": []})
+    return [
+        {
+            "zone": zone,
+            "instance": INSTANCE_IDS.get(zone),
+            "raid": True,
+            # Bosses in the order the lists first name them; the unknown ones last.
+            "bosses": [{"boss": boss, "fac": None, "items": list(items.values())}
+                       for boss, items in sorted(bosses.items(), key=lambda b: b[0] == "Boss not listed yet")],
+        }
+        for zone, bosses in zones.items()
+    ]
+
+
 def shape_class(d, twins):
     missing = sorted({z["zone"] for z in d.get("dungeons") or []} - INSTANCE_IDS.keys())
     if missing:
         print(f"  warning: no instance id for {missing}; matched by name only", file=sys.stderr)
+    MISSING_RAID_IDS.update({z["zone"] for z in raid_zones(d)} - INSTANCE_IDS.keys())
     legacy = d.get("legacy") or {}
     quests = quest_sides(d)
     return {
@@ -620,7 +685,7 @@ def shape_class(d, twins):
         "color": d.get("color"),
         "updated": d.get("updated"),
         "intro": d.get("intro"),
-        "specs": [shape_spec(s, d["class"], twins) for s in d["specs"]],
+        "specs": [shape_spec(s, d["class"], twins, d["specs"]) for s in d["specs"]],
         "talentTrees": talent_layout(d),
         "dungeons": [
             {
@@ -641,7 +706,7 @@ def shape_class(d, twins):
                 ],
             }
             for z in d.get("dungeons") or []
-        ],
+        ] + raid_zones(d),
         "legacy": {
             "intro": legacy.get("intro"),
             "perks": {name: {"tree": v[0], "tier": v[1], "max": v[2], "desc": v[3]}
@@ -659,10 +724,11 @@ def shape_class(d, twins):
 SLOT_GROUP = {"Ring 1": "Rings", "Ring 2": "Rings", "Trinket 1": "Trinkets", "Trinket 2": "Trinkets"}
 
 
-def spec_ranks(spec, side, twins):
-    """{item id: (rank, is_bis)} for one spec and side, ranked the same way as BuildSpecIndex in Core/Data.lua."""
+def spec_ranks(spec, side, twins, raid=False):
+    """{item id: (rank, is_bis)} for one spec, side and list, ranked the same way as BuildSpecIndex in Core/Data.lua.
+    A spec without a raid list keeps its pre-raid list there, as in the addon."""
     gear = []
-    own = (spec.get("byFaction") or {}).get(side)
+    own = spec.get("raid") if raid and spec.get("raid") else (spec.get("byFaction") or {}).get(side)
     for g in (own or spec).get("gear") or []:
         picks = [p for p in both_sides(g["picks"], twins) if p["fac"] in (None, side)]
         gear.append({"slot": g["slot"], "picks": picks})
@@ -692,20 +758,22 @@ def spec_ranks(spec, side, twins):
 
 
 def item_index(class_data, twins):
-    """Cross-class index: spec list plus, per side and item, "specIndex:rank" entries ("b" marks BiS)."""
-    specs, classes, items = [], {}, {side: {} for side in SIDES}
+    """Cross-class index: spec list plus, per list and side ("A", "H", "raidA", "raidH") and item, "specIndex:rank"
+    entries ("b" marks BiS)."""
+    lists = [(prefix + side, side, prefix == "raid") for prefix in ("", "raid") for side in SIDES]
+    specs, classes, items = [], {}, {key: {} for key, _, _ in lists}
     for token, data in class_data:
         classes[token] = {"name": data["name"], "color": "ff" + (data.get("color") or "#ffffff").lstrip("#").lower()}
         for spec in data["specs"]:
             specs.append([token, spec["key"], spec["name"], short_name(data["class"], spec)])
             idx = len(specs)
-            for side in SIDES:
-                for item_id, (rank, bis) in spec_ranks(spec, side, twins).items():
-                    items[side].setdefault(item_id, []).append(f"{idx}:{'b' if bis else ''}{rank}")
+            for key, side, raid in lists:
+                for item_id, (rank, bis) in spec_ranks(spec, side, twins, raid).items():
+                    items[key].setdefault(item_id, []).append(f"{idx}:{'b' if bis else ''}{rank}")
     return {
         "classes": classes,
         "specs": specs,
-        "items": {side: {item_id: ";".join(v) for item_id, v in sorted(items[side].items())} for side in SIDES},
+        "items": {key: {item_id: ";".join(v) for item_id, v in sorted(items[key].items())} for key in items},
     }
 
 
@@ -767,6 +835,8 @@ def main() -> int:
         encoding="utf-8", newline="\n",
     )
     print(f"wrote {len(files)} class files and Data.xml to {out}")
+    if MISSING_RAID_IDS:
+        print(f"  note: no instance id for raids {sorted(MISSING_RAID_IDS)}; matched by name only", file=sys.stderr)
     if MISSING_MATS:
         print(f"  warning: no materials for {sorted(MISSING_MATS)}; run tools/fetch_enchant_mats.py", file=sys.stderr)
     return 0

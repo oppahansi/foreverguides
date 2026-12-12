@@ -21,7 +21,7 @@ local function GearCheck()
     local rows, counts = ns.Gear:Evaluate(spec)
     Util.Print(
         L["GEAR_SUMMARY"],
-        Util.ClassColored(spec.name),
+        Util.ClassColored(Util.ListName(spec)),
         counts.bis,
         #rows,
         counts.listed,
@@ -103,6 +103,9 @@ local function HandleSlash(input)
         ns.MainFrame:Open(cmd)
     elseif cmd == "spec" then
         SetSpec(arg:lower())
+    elseif cmd == "raid" or cmd == "preraid" or cmd == "pre" then
+        ns.Data:SetPhase(cmd == "raid" and "raid" or "pre")
+        Util.Print(cmd == "raid" and L["PHASE_SET_RAID"] or L["PHASE_SET_PRE"])
     elseif cmd == "check" then
         GearCheck()
     elseif cmd == "ep" then

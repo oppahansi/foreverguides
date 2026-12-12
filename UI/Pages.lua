@@ -62,8 +62,30 @@ local function PickRows(canvas, spec, gear, equippedId, indent)
     end
 end
 
+-- Pre-raid / Raid switch, as on the website: chooses the gear lists for every page, the tooltips and the dungeon helper.
+local function PhaseSwitch(canvas, spec)
+    local raid = ns.Data.phase == "raid"
+    local function Label(text, on)
+        return on and Util.Color(text, Util.ADDON_COLOR) or Util.Color(text, Util.GREY)
+    end
+    canvas:Button(Label(L["Pre-raid"], not raid), function()
+        ns.Data:SetPhase("pre")
+    end, 90)
+    canvas.y = canvas.y - 26 -- second button on the same line
+    canvas:Button(Label(L["Raid"], raid), function()
+        ns.Data:SetPhase("raid")
+    end, 90, 96)
+    if raid and not spec.raidList then
+        local other = spec.raidSpec and spec.class.specByKey[spec.raidSpec]
+        canvas:Note(other and format(L["NO_RAID_LIST_OTHER"], other.name) or L["NO_RAID_LIST"])
+    elseif raid then
+        canvas:Note(L["RAID_LIST_NOTE"])
+    end
+end
+
 local function RenderGear(canvas, spec)
     canvas:Heading(Util.ClassColored(spec.name, spec.class) .. " - " .. L["Gear"])
+    PhaseSwitch(canvas, spec)
     if spec.summary then
         canvas:Note(spec.summary)
     end
@@ -377,6 +399,10 @@ local function RenderDungeons(canvas, spec)
     local own = Util.IsOwnGuide(spec)
     local upgradesOnly = own and ns.db.dungeon.pageUpgradesOnly
     canvas:Heading(Util.ClassColored(spec.name, spec.class) .. " - " .. L["Dungeons"])
+    PhaseSwitch(canvas, spec)
+    if ns.Data.phase == "raid" then
+        canvas:Note(L["RAID_DROPS_NOTE"])
+    end
     if own then
         canvas:Button(upgradesOnly and L["Show all listed drops"] or L["Show upgrades only"], function()
             ns.db.dungeon.pageUpgradesOnly = not upgradesOnly

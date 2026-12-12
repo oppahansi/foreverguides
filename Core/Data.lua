@@ -6,15 +6,20 @@
 -- A loader returns the guide for both sides: entries with fac = "A" or "H" belong to one side, and a text
 -- { A = ..., H = ... } differs per side. GetClass resolves that for one side, so the rest of the addon
 -- only sees what the side can use.
+--
+-- Each spec has a pre-raid list and most have a raid list (Hyjal Summit, The Barrow Deeps, Onyxia's Lair loot). The
+-- list chosen in the options (Data.phase) becomes spec.gear when a class is built, so gear check, tooltips, pages and
+-- the dungeon helper all read the same list. A spec without a raid list keeps its pre-raid list, as on the website.
 local _, ns = ...
 
 local Data = {}
 ns.Data = Data
 
 local loaders = {}
-local classes = {} -- [token .. side] = built class
+local classes = {} -- [token .. side .. phase] = built class
 
 Data.faction = "A" -- the player's side: "A" or "H"
+Data.phase = "pre" -- gear lists shown: "pre" (pre-raid) or "raid"
 
 -- Guide slot name -> slot group. Paired slots share one group so either ring or trinket slot can
 -- hold either pick.
@@ -147,15 +152,19 @@ local function SideSteps(steps, faction)
     return out
 end
 
--- Reduces a freshly loaded class to what one side can use.
-local function ResolveSide(class, faction)
+-- Reduces a freshly loaded class to what one side can use, with the gear lists of one phase.
+local function ResolveSide(class, faction, phase)
     for _, spec in ipairs(class.specs) do
-        -- A side's own set replaces the gear when the best set needs an item only the other side can get.
-        local own = spec.byFaction and spec.byFaction[faction]
-        if own then
-            spec.gear, spec.gearNote = own.gear, own.note
+        if phase == "raid" and spec.raid then
+            spec.gear, spec.gearNote, spec.raidList = spec.raid.gear, spec.raid.note, true
+        else
+            -- A side's own set replaces the gear when the best set needs an item only the other side can get.
+            local own = spec.byFaction and spec.byFaction[faction]
+            if own then
+                spec.gear, spec.gearNote = own.gear, own.note
+            end
         end
-        spec.byFaction = nil
+        spec.raid, spec.byFaction = nil, nil
         for _, gear in ipairs(spec.gear) do
             gear.picks = ForSide(gear.picks, faction)
             for _, pick in ipairs(gear.picks) do
@@ -174,6 +183,14 @@ local function ResolveSide(class, faction)
         rotation.prepull = SideSteps(rotation.prepull, faction)
         rotation.priority = SideSteps(rotation.priority, faction)
     end
+    local dungeons = {}
+    for _, dungeon in ipairs(class.dungeons) do
+        -- Raids only list items from the raid lists.
+        if phase == "raid" or not dungeon.raid then
+            dungeons[#dungeons + 1] = dungeon
+        end
+    end
+    class.dungeons = dungeons
     for _, dungeon in ipairs(class.dungeons) do
         local bosses = {}
         for _, boss in ipairs(ForSide(dungeon.bosses, faction)) do
@@ -186,10 +203,12 @@ local function ResolveSide(class, faction)
     end
 end
 
--- Guide data of a class for a side ("A" or "H", default the player's), built on first use; nil if there is none.
+-- Guide data of a class for a side ("A" or "H", default the player's) with the gear lists of the chosen phase,
+-- built on first use; nil if there is none.
 function Data:GetClass(token, faction)
     faction = faction or self.faction
-    local key = token .. faction
+    local phase = self.phase
+    local key = token .. faction .. phase
     if classes[key] then
         return classes[key]
     end
@@ -201,7 +220,8 @@ function Data:GetClass(token, faction)
     local class = loader()
     class.token = token
     class.faction = faction
-    ResolveSide(class, faction)
+    class.phase = phase
+    ResolveSide(class, faction, phase)
     class.specByKey = {}
     class.itemSpecs = {}
 
@@ -225,9 +245,30 @@ function Data:GetClass(token, faction)
 end
 
 -- Builds the player's class for the player's side.
-function Data:Load(token, faction)
+function Data:Load(token, faction, phase)
     self.faction = faction
+    self.phase = phase == "raid" and "raid" or "pre"
     self.class = self:GetClass(token)
+end
+
+-- Switches between the pre-raid ("pre") and raid ("raid") gear lists: rebuilds the player's class and fires
+-- PHASE_CHANGED. Classes built for the other phase are dropped, so only one phase stays in memory.
+function Data:SetPhase(phase)
+    phase = phase == "raid" and "raid" or "pre"
+    ns.db.gear.phase = phase
+    if phase == self.phase then
+        return
+    end
+    self.phase = phase
+    for key, class in pairs(classes) do
+        if class.phase ~= phase then
+            classes[key] = nil
+        end
+    end
+    if self.class then
+        self.class = self:GetClass(self.class.token)
+    end
+    ns:Fire("PHASE_CHANGED", phase)
 end
 
 -- ---------------------------------------------------------------------------
@@ -235,7 +276,7 @@ end
 -- ---------------------------------------------------------------------------
 
 local indexLoader, itemIndex
-local parsed = {} -- [itemId] = list or false
+local parsed = {} -- [list key][itemId] = list or false
 
 function Data:RegisterItemIndex(loader)
     indexLoader = loader
@@ -268,11 +309,18 @@ function Data:GetOtherClassRanks(itemId)
     if not Index() then
         return nil
     end
-    local cached = parsed[itemId]
+    -- "A"/"H" for the pre-raid lists, "raidA"/"raidH" for the raid lists.
+    local listKey = (self.phase == "raid" and "raid" or "") .. self.faction
+    local cache = parsed[listKey]
+    if not cache then
+        cache = {}
+        parsed[listKey] = cache
+    end
+    local cached = cache[itemId]
     if cached ~= nil then
         return cached or nil
     end
-    local encoded = itemIndex.items[self.faction][itemId]
+    local encoded = itemIndex.items[listKey][itemId]
     local result = false
     if encoded then
         local own = self.class and self.class.token
@@ -296,7 +344,7 @@ function Data:GetOtherClassRanks(itemId)
             result = false
         end
     end
-    parsed[itemId] = result
+    cache[itemId] = result
     return result or nil
 end
 

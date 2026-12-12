@@ -1,4 +1,5 @@
--- Dungeon helper: on entering a guide dungeon, list the bosses that drop upgrades for your spec.
+-- Dungeon helper: on entering a guide dungeon, list the bosses that drop upgrades for your spec. With the raid lists
+-- chosen, the raids (Hyjal Summit, The Barrow Deeps, Onyxia's Lair) work the same way.
 local _, ns = ...
 
 local L = ns.L
@@ -52,9 +53,9 @@ function Dungeon:Announce(force)
     local opts = ns.db.dungeon
     if opts.chat or force then
         if count == 0 then
-            Util.Print(L["DUNGEON_NONE"], dungeon.zone, spec.name)
+            Util.Print(L["DUNGEON_NONE"], dungeon.zone, Util.ListName(spec))
         else
-            Util.Print(L["DUNGEON_UPGRADES"], dungeon.zone, count, Util.ClassColored(spec.name))
+            Util.Print(L["DUNGEON_UPGRADES"], dungeon.zone, count, Util.ClassColored(Util.ListName(spec)))
             for _, boss in ipairs(bosses) do
                 local links = {}
                 for _, drop in ipairs(boss.items) do

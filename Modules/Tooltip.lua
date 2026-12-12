@@ -72,7 +72,7 @@ local function BuildLines(itemId, link)
         if opts.upgrade and ns.Gear:IsUpgrade(current, itemId) then
             parts[#parts + 1] = Util.Color(L["Upgrade"], Util.GREEN)
         end
-        lines[#lines + 1] = { Util.ClassColored(current.name), table.concat(parts, SEPARATOR) }
+        lines[#lines + 1] = { Util.ClassColored(Util.ListName(current)), table.concat(parts, SEPARATOR) }
     elseif opts.estimateEP and link then
         local equipLoc = select(4, GetItemInfoInstant(link))
         if equipLoc and equipLoc ~= "" and equipLoc ~= "INVTYPE_NON_EQUIP_IGNORE" and equipLoc ~= "INVTYPE_BAG" then
